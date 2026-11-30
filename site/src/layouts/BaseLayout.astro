@@ -5,6 +5,8 @@ import "@root/dist/tokens.css";
 import "@root/dist/theme.css";
 import "@root/dist/base.css";
 import "@/styles/global.css";
+import bodyFont from "@root/dist/fonts/dm-sans-latin-wght-normal.woff2?url";
+import displayFont from "@root/dist/fonts/plus-jakarta-sans-latin-wght-normal.woff2?url";
 import DarkNotice from "@/components/layout/DarkNotice.astro";
 import SiteFooter from "@/components/layout/SiteFooter.astro";
 import SiteHeader from "@/components/layout/SiteHeader.astro";
@@ -30,6 +32,10 @@ const SITE = "Infragistics design system";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title}: ${SITE}` : SITE}</title>
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <!-- A view transition waits for the start of the content, so it never fades to an empty page. -->
+    <link rel="expect" href="#content" blocking="render" />
     <script is:inline>
       // Applies the stored theme before the first paint; with none stored the page is light.
       (() => {

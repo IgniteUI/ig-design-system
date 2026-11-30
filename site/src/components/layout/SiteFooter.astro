@@ -1,7 +1,7 @@
 ---
-// The foot of every page: what the site is, its version, and the ways on from here.
+// The foot of every page: what the site is, the package it documents, and the ways on from here.
 import { DOCUMENTS, PAGES } from "@/data/navigation.ts";
-import { packageName, packageVersion, repository } from "@/lib/design-system.ts";
+import { packageName, repository } from "@/lib/design-system.ts";
 import { href } from "@/lib/paths.ts";
 
 ---
@@ -10,7 +10,7 @@ import { href } from "@/lib/paths.ts";
   <div class="inner">
     <p>
       <strong>Infragistics design system</strong>
-      <span><code>{packageName}</code> {packageVersion}</span>
+      <span><code>{packageName}</code></span>
     </p>
     <nav aria-label="Footer">
       {PAGES.map((page) => <a href={href(page.path)}>{page.title}</a>)}

@@ -102,11 +102,12 @@ export type MenuId = keyof typeof MENUS;
 
 /** The pages the top bar lists, in order. `path` is from the site root. A page with `beta` carries a Beta label. */
 export const PAGES: readonly {
-  id: "concepts" | "guide" | "tokens" | "engine" | "logo";
+  id: "home" | "concepts" | "guide" | "tokens" | "engine" | "logo";
   path: string;
   title: string;
   beta?: boolean;
 }[] = [
+  { id: "home", path: "", title: "Home" },
   { id: "concepts", path: "concepts/", title: "Concepts" },
   { id: "guide", path: GUIDE_PAGES[0].path, title: "Guide" },
   { id: "tokens", path: "tokens/", title: "Tokens" },

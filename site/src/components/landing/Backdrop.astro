@@ -1,0 +1,178 @@
+---
+// The landing page background: a faint layout grid at both sides of the window, with geometric outlines that drift and
+// turn as the page scrolls. It sits behind the content and fades out towards the middle, the top and the bottom.
+
+// Each shape: where it sits (from the top of the page, and from the start or the end edge of the window, in percent), its
+// size in rem, and how far it moves and turns over the whole scroll.
+const SHAPES = [
+  // The right side.
+  { kind: "ring", top: 4, end: 3, size: 16, shift: 10, turn: 40 },
+  { kind: "plates", top: 24, end: 15, size: 12, shift: -6, turn: -8 },
+  { kind: "corner", top: 42, end: 2, size: 14, shift: 8, turn: 12 },
+  { kind: "dots", top: 58, end: 19, size: 8, shift: -10, turn: 0 },
+  { kind: "target", top: 72, end: 7, size: 14, shift: 12, turn: -30 },
+  { kind: "square", top: 88, end: 17, size: 9, shift: -8, turn: 45 },
+  { kind: "triangle", top: 8, end: 17, size: 2.5, shift: 18, turn: 160 },
+  { kind: "circle", top: 14, end: 10, size: 1.5, shift: -14, turn: 0 },
+  { kind: "plus", top: 19, end: 22, size: 1.75, shift: 22, turn: 90 },
+  { kind: "hex", top: 31, end: 4, size: 2.5, shift: -20, turn: -120 },
+  { kind: "triangle", top: 47, end: 14, size: 2, shift: -18, turn: -140 },
+  { kind: "circle", top: 52, end: 6, size: 2.25, shift: 24, turn: 0 },
+  { kind: "tile", top: 66, end: 15, size: 1.75, shift: 20, turn: 180 },
+  { kind: "triangle", top: 83, end: 4, size: 2.75, shift: 14, turn: 180 },
+  // The left side, at other speeds, so the two sides do not move as one.
+  { kind: "target", top: 12, start: 2, size: 10, shift: -14, turn: 25 },
+  { kind: "square", top: 34, start: 4, size: 7, shift: 16, turn: -40 },
+  { kind: "dots", top: 50, start: 1, size: 7, shift: -6, turn: 0 },
+  { kind: "ring", top: 68, start: 3, size: 11, shift: 18, turn: -50 },
+  { kind: "plates", top: 86, start: 5, size: 9, shift: -12, turn: 10 },
+  { kind: "plus", top: 6, start: 14, size: 1.75, shift: 26, turn: -90 },
+  { kind: "circle", top: 26, start: 11, size: 2, shift: -22, turn: 0 },
+  { kind: "hex", top: 44, start: 13, size: 2.25, shift: 20, turn: 140 },
+  { kind: "dash", top: 58, start: 9, size: 2.5, shift: -26, turn: -200 },
+  { kind: "triangle", top: 76, start: 12, size: 2.25, shift: 22, turn: 150 },
+  { kind: "tile", top: 92, start: 10, size: 1.75, shift: -18, turn: -180 },
+] as const;
+
+const plate = (cy: number) => `M50 ${cy - 16} L82 ${cy} L50 ${cy + 16} L18 ${cy} Z`;
+---
+
+<div class="backdrop" aria-hidden="true" data-ig-scope>
+  {
+    SHAPES.map((s) => (
+      <svg
+        class="shape"
+        viewBox="0 0 100 100"
+        style={`inset-block-start: ${s.top}%; ${"start" in s ? `inset-inline-start: ${s.start}%` : `inset-inline-end: ${s.end}%`}; inline-size: ${s.size}rem; --shift: ${s.shift}rem; --turn: ${s.turn}deg`}
+      >
+        {s.kind === "ring" && (
+          <>
+            <circle cx="50" cy="50" r="46" class="dash" />
+            <circle cx="50" cy="50" r="30" />
+          </>
+        )}
+        {s.kind === "plates" && (
+          <>
+            <path d={plate(64)} />
+            <path d={plate(50)} />
+            <path d={plate(36)} />
+          </>
+        )}
+        {s.kind === "corner" && (
+          <>
+            <path d="M8 92 V8 H62 A 30 30 0 0 1 92 38 V92 Z" />
+            <path d="M62 8 V38 H92" class="dash" />
+            <circle cx="62" cy="38" r="2.5" class="dot" />
+            <path d="M62 8 A 30 30 0 0 1 92 38" class="strong" />
+          </>
+        )}
+        {s.kind === "dots" && Array.from({ length: 25 }, (_, i) => <circle cx={10 + (i % 5) * 20} cy={10 + Math.floor(i / 5) * 20} r="2.5" class="dot" />)}
+        {s.kind === "target" && (
+          <>
+            <circle cx="50" cy="50" r="34" />
+            <line x1="50" y1="2" x2="50" y2="98" class="dash" />
+            <line x1="2" y1="50" x2="98" y2="50" class="dash" />
+          </>
+        )}
+        {s.kind === "square" && <rect x="12" y="12" width="76" height="76" rx="16" />}
+        {s.kind === "triangle" && <path d="M50 8 L94 88 L6 88 Z" />}
+        {s.kind === "circle" && <circle cx="50" cy="50" r="44" />}
+        {s.kind === "plus" && <path d="M50 8 V92 M8 50 H92" class="strong" />}
+        {s.kind === "hex" && <path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z" />}
+        {s.kind === "dash" && <path d="M8 50 H92" class="strong" />}
+        {s.kind === "tile" && <rect x="10" y="10" width="80" height="80" rx="12" class="filled" />}
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .backdrop {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+    /* Strongest at the two sides of the window, gone in the middle, faint at the top and the bottom. */
+    mask-image:
+      linear-gradient(to right, black, transparent 30%, transparent 70%, black),
+      linear-gradient(to bottom, transparent, black 10%, black 85%, transparent);
+    mask-composite: intersect;
+    opacity: 0.9;
+  }
+
+  /* The layout grid, one line every 2.5rem, on a layer of its own so it can be fainter than the shapes. */
+  .backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--igd-color-border-subtle) 1px, transparent 1px),
+      linear-gradient(90deg, var(--igd-color-border-subtle) 1px, transparent 1px);
+    background-size: var(--igd-space-3xl) var(--igd-space-3xl);
+  }
+
+  /* Lines show more on a dark page: the dark variant keeps the grid very faint and the shapes a little softer. */
+  :global([data-theme="dark"]) .backdrop::before {
+    opacity: 0.2;
+  }
+
+  :global([data-theme="dark"]) .shape {
+    opacity: 0.6;
+  }
+
+  /* How far a shape moves and turns over the whole scroll; each shape sets its own. */
+  .shape {
+    --shift: 0rem;
+    --turn: 0deg;
+    position: absolute;
+    block-size: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.8;
+  }
+
+  .shape :global(*) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .shape .dash {
+    stroke-dasharray: 4 6;
+  }
+
+  /* A line that marks what a shape is about, such as the radius of a corner: a little thicker, never brighter. */
+  .shape .strong {
+    stroke-width: 2;
+  }
+
+  .shape .filled {
+    fill: var(--igd-color-background-tint);
+  }
+
+  .shape .dot {
+    fill: var(--igd-color-border-action);
+    stroke: none;
+  }
+
+  /* Each shape drifts and turns at its own pace as the page scrolls. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .shape {
+        animation-name: drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateY(var(--shift)) rotate(var(--turn));
+    }
+  }
+</style>

@@ -18,8 +18,49 @@ button?.addEventListener("click", () => {
     if (dark) localStorage.setItem(KEY, "dark");
     else localStorage.removeItem(KEY);
   } catch {}
-  apply(dark);
+  reveal(dark);
 });
+
+// Switches the variant with a circle that grows from the switch over the page, where the browser can.
+const reveal = (dark: boolean) => {
+  if (
+    !button ||
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    apply(dark);
+    return;
+  }
+  const box = button.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(
+    Math.max(x, innerWidth - x),
+    Math.max(y, innerHeight - y),
+  );
+  root.setAttribute("data-theme-switch", "");
+  const transition = document.startViewTransition(() => apply(dark));
+  transition.ready
+    .then(() =>
+      root.animate(
+        {
+          clipPath: [
+            `circle(0 at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 480,
+          easing:
+            getComputedStyle(root).getPropertyValue("--igd-easing-default") ||
+            "ease-out",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      ),
+    )
+    .catch(() => {});
+  transition.finished.finally(() => root.removeAttribute("data-theme-switch"));
+};
 
 addEventListener("storage", (e) => {
   if (e.key === KEY) apply(e.newValue === "dark");

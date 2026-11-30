@@ -51,6 +51,8 @@ const defaultOf = (values: [string, string][]) => values.find(([, value]) => val
   /* The examples fill their stage, a dashed outline with no fill of its own, so a change of padding or corner shows across their whole width. */
   .stage-slot > :global(.stage) {
     justify-items: stretch;
+    /* One step less inset than other stages, so the card keeps its two buttons on one row at Double spacing. */
+    padding: var(--igd-space-inset-lg);
     border-style: dashed;
     border-color: var(--igd-color-border-default);
     background: transparent;

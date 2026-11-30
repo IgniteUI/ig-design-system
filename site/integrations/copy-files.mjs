@@ -27,11 +27,16 @@ export const copyFiles = ({ from, files }) => {
     return file.startsWith(root) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : undefined;
   };
 
+  // The site's base path without its trailing slash; astro:server:setup does not receive the config.
+  let base = "";
+
   return {
     name: "copy-files",
     hooks: {
-      "astro:server:setup": ({ server, config }) => {
-        const base = config.base.replace(/\/$/, "");
+      "astro:config:done": ({ config }) => {
+        base = config.base.replace(/\/$/, "");
+      },
+      "astro:server:setup": ({ server }) => {
         server.middlewares.use((req, res, next) => {
           const url = (req.url ?? "").split("?")[0];
           const file = url.startsWith(`${base}/`) ? published(url.slice(base.length)) : undefined;

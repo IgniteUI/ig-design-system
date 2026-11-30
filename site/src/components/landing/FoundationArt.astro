@@ -1,0 +1,134 @@
+---
+// The picture on a card of the landing page: one family of tokens drawn from its real values.
+import { cssVar, tokens } from "@/lib/design-system.ts";
+import { groupColours, pick, rampOf } from "@/lib/tokens.ts";
+
+interface Props {
+  kind: "colour" | "type" | "spacing" | "corners";
+}
+
+const { kind } = Astro.props;
+const px = (rem: string) => Math.round(parseFloat(rem) * 16);
+
+const { raw } = groupColours(tokens.color.tokens);
+const ramps = ["primary", "secondary", "gray"].map((family) => rampOf(raw[family] ?? []));
+
+const styles = tokens.type.groups.flatMap((g) => g.styles);
+const roles = ["type-display-md", "type-title-md", "type-body-md", "type-body-xs"].map((name) => {
+  const role = styles.find((s) => s.name === name);
+  if (!role) throw new Error(`The landing page shows the type role "${name}", which tokens.json does not list. Change it in FoundationArt.astro.`);
+  return role;
+});
+
+const spaces = pick(tokens.spacing.tokens, ["space-2xs", "space-xs", "space-md", "space-xl", "space-2xl", "space-4xl"], "spacing").map(
+  (t) => ({ name: t.name, size: px(t.value) }),
+);
+const corners = pick(tokens.radius.tokens, ["radius-control", "radius-badge", "radius-tile", "radius-card"], "radius").map((t) => ({
+  name: t.name.replace("radius-", ""),
+  size: px(t.value),
+}));
+
+// Spacing squares sit on one baseline, each as wide as its value.
+const width = spaces.reduce((sum, s) => sum + s.size, 0) + 14 * (spaces.length - 1);
+let at = (240 - width) / 2;
+const squares = spaces.map((s) => {
+  const square = { ...s, x: at };
+  at += s.size + 14;
+  return square;
+});
+---
+
+<svg class="art" viewBox="0 0 240 120" aria-hidden="true" data-ig-scope>
+  {
+    kind === "colour" &&
+      ramps.map((steps, row) =>
+        steps.map((step, i) => (
+          <rect
+            x={12 + i * (216 / steps.length)}
+            y={14 + row * 32}
+            width={216 / steps.length}
+            height="24"
+            style={`fill: var(${cssVar(step.name)})`}
+          />
+        )),
+      )
+  }
+  {
+    kind === "type" && (
+      <>
+        <text class="aa" x="12" y="84">Aa</text>
+        <line class="rule" x1="108" y1="18" x2="108" y2="104" />
+        {roles.map((role, i) => (
+          <text
+            class="role"
+            x="124"
+            y={32 + i * 22}
+            style={`font-family: var(--igd-${role.name}-font-family); font-weight: var(--igd-${role.name}-font-weight); font-size: ${Math.min(px(role.fontSize), 17)}px`}
+          >
+            {role.name.replace("type-", "")}
+          </text>
+        ))}
+      </>
+    )
+  }
+  {
+    kind === "spacing" &&
+      squares.map((s) => (
+        <>
+          <rect class="space" x={s.x} y={86 - s.size} width={s.size} height={s.size} rx="2" />
+          <text class="value" x={s.x + s.size / 2} y="106" text-anchor="middle">{s.size}</text>
+        </>
+      ))
+  }
+  {
+    kind === "corners" &&
+      corners.map((c, i) => (
+        <>
+          <rect class="corner" x={14 + i * 56} y="22" width="44" height="44" rx={c.size} />
+          <text class="value" x={36 + i * 56} y="88" text-anchor="middle">{c.name}</text>
+          <text class="value faint" x={36 + i * 56} y="104" text-anchor="middle">{c.size}px</text>
+        </>
+      ))
+  }
+</svg>
+
+<style>
+  .art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .aa {
+    fill: var(--igd-color-foreground-heading);
+    font-family: var(--igd-font-display);
+    font-size: 68px;
+    font-weight: var(--igd-font-weight-bold);
+    letter-spacing: -0.02em;
+  }
+
+  .rule {
+    stroke: var(--igd-color-border-default);
+  }
+
+  .role {
+    fill: var(--igd-color-foreground-heading);
+  }
+
+  .space,
+  .corner {
+    fill: var(--igd-color-background-tint);
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.25;
+  }
+
+  .value {
+    fill: var(--igd-color-foreground-subtle);
+    font-family: var(--igd-font-body);
+    font-size: 11px;
+  }
+
+  .value.faint {
+    fill: var(--igd-color-foreground-faint);
+  }
+</style>

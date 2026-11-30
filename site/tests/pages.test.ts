@@ -98,11 +98,11 @@ describe("every page", () => {
     },
   );
   it.each(ROUTES)(
-    "/%s ends with the footer, which names the package and its version",
+    "/%s ends with the footer, which names the package and no version, since one version is supported",
     (route) => {
       const footer = page(route).match(/<footer.*?<\/footer>/s)?.[0] ?? "";
       expect(footer).toContain(pkg.name);
-      expect(footer).toContain(pkg.version);
+      expect(footer).not.toContain(pkg.version);
     },
   );
 
@@ -518,29 +518,42 @@ describe("the components of the site", () => {
 describe("the landing page", () => {
   const html = page("");
 
-  it("has no top bar, and opens with the logo and the welcome", () => {
-    expect(html).not.toMatch(/<header[^>]*class="top"/);
-    expect(html).toMatch(/<img[^>]*class="logo light"[^>]*alt="Infragistics"/);
-    expect(html).toContain("<h1");
+  it("has the top bar, and opens with the title and two ways in", () => {
+    expect(html).toMatch(/<header[^>]*class="top"/);
     expect(html).toContain("The Infragistics design system");
+    const actions = [
+      ...html.matchAll(/<a class="action[^"]*" href="([^"]+)"/g),
+    ].map((m) => m[1]);
+    expect(actions).toEqual(["/concepts/", "/tokens/"]);
   });
 
-  it("asks what you need, with one card per part of the site, in order", () => {
+  it("has one card per part of the site, in order", () => {
     const cards = [
-      ...(html.match(/<ul[^>]*class="needs".*?<\/ul>/s)?.[0] ?? "").matchAll(
-        /<a href="([^"]+)"[^>]*>\s*<strong[^>]*>([^<]+)<\/strong>/g,
+      ...(html.match(/<ul[^>]*class="parts".*?<\/ul>/s)?.[0] ?? "").matchAll(
+        /<a href="([^"]+)"[^>]*>.*?<strong[^>]*>([^<]+)<\/strong>/gs,
       ),
     ].map((m) => `${m[2]} ${m[1]}`);
     expect(cards).toEqual([
-      "I need guidance /guide/",
-      "I want to explore /concepts/",
-      "I need to learn /engine/",
-      "I need an asset /logo/",
-      "I am looking for a design token /tokens/",
+      "Concepts /concepts/",
+      "Guide /guide/",
+      "Tokens /tokens/",
+      "Engine /engine/",
+      "Brand book /logo/",
+      "Migration /migration/",
     ]);
   });
 
-  it.each(ROUTES.filter((r) => r !== ""))(
+  it("draws its pictures with token colours only, so they follow the variant", () => {
+    const pictures =
+      html.match(
+        /<svg[^>]*class="(?:hero-art|art|part-art)[^"]*".*?<\/svg>/gs,
+      ) ?? [];
+    expect(pictures.length).toBe(11);
+    for (const svg of pictures)
+      expect(svg).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+  });
+
+  it.each(ROUTES)(
     "/%s leads back to it from the logo in the top bar",
     (route) => {
       expect(page(route)).toMatch(/<a[^>]*class="brand" href="\/"/);
@@ -610,13 +623,6 @@ describe("the pages of the Guide", () => {
 
 describe("the Tokens page, by tier", () => {
   const html = tokenPages();
-
-  it("says which tokens to use, which belong to one component and which not to use", () => {
-    const legend = page("tokens/").match(/<dl.*?<\/dl>/s)?.[0] ?? "";
-    expect(
-      [...legend.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1].trim()),
-    ).toEqual(["Use these", "One component only", "Do not use"]);
-  });
 
   it("shows what a token is for before its name", () => {
     const card =

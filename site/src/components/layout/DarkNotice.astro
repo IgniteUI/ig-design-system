@@ -39,7 +39,7 @@ const { inline = false } = Astro.props;
     gap: var(--igd-space-gap-xs);
     margin: 0;
     padding: var(--igd-space-inset-xs) var(--igd-container-gutter);
-    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-default);
+    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
     /* The warning tint is see-through, so it is laid over the page colour to hide what scrolls beneath. */
     background:
       linear-gradient(var(--igd-color-background-warning), var(--igd-color-background-warning)),
@@ -77,5 +77,10 @@ const { inline = false } = Astro.props;
 
   strong {
     color: var(--igd-color-foreground-heading);
+  }
+
+  /* The title in the warning colour, as a warning message has it. */
+  .notice strong {
+    color: var(--igd-color-foreground-warning);
   }
 </style>
