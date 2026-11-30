@@ -2,7 +2,7 @@
 // A page of Tokens: one family of tokens, with its rendered values, how a site writes it, and a filter to find one.
 import Section from "@/components/layout/Section.astro";
 import TokenCard from "@/components/tokens/TokenCard.astro";
-import TokenFilter from "@/components/tokens/TokenFilter.astro";
+import TokenSearch from "@/components/tokens/TokenSearch.astro";
 import TokenGrid from "@/components/tokens/TokenGrid.astro";
 import TokenRow from "@/components/tokens/TokenRow.astro";
 import TypeSpecimen from "@/components/tokens/TypeSpecimen.astro";
@@ -60,9 +60,8 @@ const SECTIONS: Record<TokenFamilyId, { id: string; title: string; count?: numbe
 const sections = SECTIONS[family];
 ---
 
-<SectionsLayout title={`${title} tokens`} sections={sections} menu="tokens">
-  <TokenFilter slot="nav" />
-
+<SectionsLayout title={`${title} tokens`} sections={sections} menu="tokens" list={false}>
+  <TokenSearch />
   <h1>{title}</h1>
   <div data-filter-rest>
     {family === "colour" && (
@@ -237,10 +236,6 @@ const sections = SECTIONS[family];
 
   </div>
 
-  <p class="empty" hidden data-filter-empty>
-    No token matches. Try a shorter word, such as <code>hover</code> or <code>inset</code>, or a value, such as{" "}
-    <code>#155dfc</code> or <code>16px</code>.
-  </p>
 </SectionsLayout>
 
 <style>
@@ -335,8 +330,4 @@ const sections = SECTIONS[family];
     padding: 0;
   }
 
-  .empty {
-    padding-block: var(--igd-space-inset-3xl);
-    color: var(--igd-color-foreground-subtle);
-  }
 </style>

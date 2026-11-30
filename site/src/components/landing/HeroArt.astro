@@ -1,0 +1,396 @@
+---
+// The landing page picture: a page frame on a layout grid with a golden spiral and stacked layers, between cards for
+// type, spacing, corners, the palette and elevation. Every colour, size and type role is a token, so the picture
+// follows the variant of the theme and changes with the system.
+import { cssVar, tokens } from "@/lib/design-system.ts";
+import { groupColours, pick, rampOf } from "@/lib/tokens.ts";
+
+const px = (rem: string) => Math.round(parseFloat(rem) * 16);
+
+const { raw } = groupColours(tokens.color.tokens);
+const ramps = [
+  ["Primary", "primary"],
+  ["Secondary", "secondary"],
+  ["Neutral", "gray"],
+].map(([label, family]) => {
+  const steps = rampOf(raw[family] ?? []);
+  if (!steps.length) throw new Error(`The landing picture shows the ${family} family, which tokens.json does not list. Change it in HeroArt.astro.`);
+  return { label, steps };
+});
+
+const styles = tokens.type.groups.flatMap((g) => g.styles);
+const role = (name: string) => {
+  const found = styles.find((s) => s.name === name);
+  if (!found) throw new Error(`The landing picture uses the type role "${name}", which tokens.json does not list. Change it in HeroArt.astro.`);
+  return found.name;
+};
+// What each line of the type card says, and the role it is set in.
+const TYPE_LINES = [
+  { text: "Heading 1", role: role("type-display-md"), size: 30 },
+  { text: "Heading 2", role: role("type-display-sm"), size: 26 },
+  { text: "Heading 3", role: role("type-title-md"), size: 22 },
+  { text: "Body", role: role("type-body-md"), size: 18 },
+];
+
+const spaces = pick(tokens.spacing.tokens, ["space-2xs", "space-xs", "space-md", "space-xl", "space-2xl", "space-4xl"], "spacing").map((t) => px(t.value));
+const corners = pick(tokens.radius.tokens, ["radius-control", "radius-badge", "radius-tile", "radius-card"], "radius").map((t) => ({
+  name: t.name.replace("radius-", ""),
+  size: px(t.value),
+}));
+
+// Spacing squares stand on one line, each its value wide, scaled up to read at this size.
+const SCALE = 1.25;
+let at = 140;
+const squares = spaces.map((size) => {
+  const side = size * SCALE;
+  const square = { size, side, x: at };
+  at += side + 22;
+  return square;
+});
+
+// A layer: a rhombus centred on (cx, cy).
+const plate = (cx: number, cy: number, w = 112, h = 62) => `M${cx} ${cy - h} L${cx + w} ${cy} L${cx} ${cy + h} L${cx - w} ${cy} Z`;
+const dots = (x: number, y: number) => Array.from({ length: 15 }, (_, i) => ({ cx: x + (i % 5) * 23, cy: y + Math.floor(i / 5) * 20 }));
+const ELEVATION = [
+  { label: "Page", detail: "flat", cy: 590, fill: "card", lifted: false },
+  { label: "Card", detail: "raised", cy: 655, fill: "tint", lifted: false },
+  { label: "Popover", detail: "floating", cy: 720, fill: "tint-strong", lifted: true },
+];
+---
+
+<svg class="hero-art" viewBox="0 0 1680 940" role="img" aria-labelledby="hero-art-title" data-ig-scope>
+  <title id="hero-art-title">A page built from the design system: type, spacing, corners, the palette and elevation around a layout grid.</title>
+  <defs>
+    <pattern id="hero-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" class="hatch" />
+    </pattern>
+    <clipPath id="hero-window"><rect x="505" y="205" width="640" height="600" rx="14" /></clipPath>
+    {ramps.map((_, i) => <clipPath id={`hero-ramp-${i}`}><rect x="1285" y={274 + i * 56} width="296" height="42" rx="10" /></clipPath>)}
+  </defs>
+
+  <g class="guides" aria-hidden="true">
+    <line x1="40" y1="150" x2="1640" y2="150" /><line x1="40" y1="830" x2="1640" y2="830" />
+    <line x1="90" y1="80" x2="90" y2="900" /><line x1="1590" y1="80" x2="1590" y2="900" />
+    <line class="faint" x1="1098" y1="20" x2="1098" y2="205" />
+  </g>
+  <g class="marks" aria-hidden="true">
+    <circle cx="90" cy="150" r="8" /><circle cx="1590" cy="150" r="8" /><circle cx="90" cy="830" r="8" /><circle cx="1590" cy="830" r="8" />
+  </g>
+  <g class="dots" aria-hidden="true">
+    {[...dots(162, 95), ...dots(1378, 850)].map((d) => <circle cx={d.cx} cy={d.cy} r="2.5" />)}
+  </g>
+  <path class="arc" d="M540 205 Q 860 -70 1150 190" aria-hidden="true" />
+  <path class="dome" d="M882 205 A 133 133 0 0 1 1148 205 Z" aria-hidden="true" />
+
+  <g class="window" aria-hidden="true">
+    <rect class="frame" x="505" y="205" width="640" height="600" rx="14" />
+    <g clip-path="url(#hero-window)">
+      <rect class="hatched faint-fill" x="505" y="249" width="640" height="556" />
+      <line class="inner" x1="545" y1="249" x2="545" y2="805" /><line class="inner" x1="960" y1="249" x2="960" y2="805" />
+      <line class="inner" x1="1110" y1="249" x2="1110" y2="805" /><line class="inner" x1="505" y1="465" x2="1145" y2="465" />
+      <line class="inner" x1="505" y1="685" x2="1145" y2="685" />
+      <rect class="inner" x="960" y="255" width="150" height="150" /><rect class="inner" x="960" y="375" width="60" height="90" />
+      <line class="inner" x1="1020" y1="345" x2="1110" y2="255" />
+      <path class="quarter" d="M505 680 A 158 158 0 0 1 663 805 L505 805 Z" />
+      <path
+        class="spiral"
+        d="M505 700 A 455 455 0 0 1 960 255 A 145 145 0 0 1 1105 400 A 90 90 0 0 1 1015 490 A 55 55 0 0 1 960 435 A 35 35 0 0 1 995 400 A 20 20 0 0 1 1015 420"
+      />
+      <path class="bar" d="M505 205 H1145 V249 H505 Z" />
+    </g>
+    <circle class="dot" cx="535" cy="227" r="7" /><circle class="dot" cx="559" cy="227" r="7" /><circle class="dot" cx="583" cy="227" r="7" />
+    <circle class="ring" cx="810" cy="530" r="155" />
+    <line class="ring" x1="625" y1="530" x2="995" y2="530" /><line class="ring" x1="810" y1="340" x2="810" y2="718" />
+    <path class="plate tint-strong" d={plate(810, 580)} /><path class="plate hatch-over" d={plate(810, 580)} />
+    <path class="plate card" d={plate(810, 530)} />
+    <path class="plate tint" d={plate(810, 480)} /><path class="plate hatch-over" d={plate(810, 480)} />
+  </g>
+
+  <g class="card">
+    <rect class="box" x="110" y="207" width="372" height="250" rx="16" />
+    <text class="title" x="135" y="245">Typography</text>
+    <text class="aa" x="132" y="390">Aa</text>
+    <line class="divider" x1="283" y1="278" x2="283" y2="434" />
+    {
+      TYPE_LINES.map((line, i) => (
+        <text
+          class:list={["line", { faint: line.text === "Body" }]}
+          x="308"
+          y={[300, 340, 375, 406][i]}
+          style={`font-family: var(--igd-${line.role}-font-family); font-weight: var(--igd-${line.role}-font-weight); font-size: ${line.size}px`}
+        >
+          {line.text}
+        </text>
+      ))
+    }
+    <text class="link" x="308" y="434">Link</text>
+  </g>
+
+  <g class="card">
+    <rect class="box" x="110" y="480" width="372" height="158" rx="16" />
+    <text class="title" x="135" y="516">Spacing</text>
+    {
+      squares.map((s) => (
+        <>
+          <rect class="swatch" x={s.x} y={598 - s.side} width={s.side} height={s.side} rx={Math.min(6, s.side / 4)} />
+          <text class="value" x={s.x + s.side / 2} y="622" text-anchor="middle">{s.size}</text>
+        </>
+      ))
+    }
+  </g>
+
+  <g class="card">
+    <rect class="box" x="110" y="657" width="372" height="150" rx="16" />
+    <text class="title" x="138" y="692">Radius</text>
+    {
+      corners.map((c, i) => (
+        <>
+          <rect class="swatch" x={150 + i * 78} y="708" width="52" height="52" rx={c.size} />
+          <text class="value" x={176 + i * 78} y="786" text-anchor="middle">{c.name}</text>
+        </>
+      ))
+    }
+  </g>
+
+  <g class="card">
+    <rect class="box" x="1162" y="207" width="435" height="250" rx="16" />
+    <text class="title" x="1185" y="245">Colour palette</text>
+    {
+      ramps.map((r, row) => (
+        <>
+          <text class="label" x="1185" y={301 + row * 56}>{r.label}</text>
+          <g clip-path={`url(#hero-ramp-${row})`}>
+            {r.steps.map((step, i) => (
+              <rect
+                x={1285 + i * (296 / r.steps.length)}
+                y={274 + row * 56}
+                width={296 / r.steps.length + 0.5}
+                height="42"
+                style={`fill: var(${cssVar(step.name)})`}
+              />
+            ))}
+          </g>
+        </>
+      ))
+    }
+  </g>
+
+  <g class="card">
+    <rect class="box" x="1162" y="478" width="435" height="324" rx="16" />
+    <text class="title" x="1185" y="516">Elevation</text>
+    <line class="stem" x1="1462" y1="578" x2="1462" y2="714" />
+    {
+      [...ELEVATION].reverse().map((e) => (
+        <path class:list={["plate", "solid", e.fill, { lifted: e.lifted }]} d={plate(1300, e.cy, 102, 48)} />
+      ))
+    }
+    {
+      ELEVATION.map((e, i) => {
+        const y = [578, 644, 714][i];
+        return (
+          <>
+            <line class="lead" x1="1412" y1={y} x2="1452" y2={y} />
+            <circle class="node" cx="1462" cy={y} r="8" />
+            <text class="label strong" x="1490" y={y - 2}>{e.label}</text>
+            <text class="value" x="1491" y={y + 20}>{e.detail}</text>
+          </>
+        );
+      })
+    }
+  </g>
+</svg>
+
+<style>
+  .hero-art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .guides line {
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.25;
+  }
+
+  .guides .faint {
+    stroke: var(--igd-color-border-subtle);
+  }
+
+  .marks circle {
+    fill: var(--igd-color-background-page);
+    stroke: var(--igd-color-border-control);
+    stroke-width: 1.5;
+  }
+
+  .dots circle {
+    fill: var(--igd-color-foreground-faint);
+  }
+
+  .arc,
+  .ring {
+    fill: none;
+    stroke: var(--igd-color-foreground-subtle);
+    stroke-width: 1.5;
+    stroke-dasharray: 8 8;
+  }
+
+  .ring {
+    stroke: var(--igd-color-border-action);
+  }
+
+  .dome,
+  .quarter {
+    fill: url(#hero-hatch);
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.5;
+  }
+
+  .hatch {
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.25;
+  }
+
+  .frame {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-border-action);
+    stroke-width: 3;
+  }
+
+  .hatched {
+    fill: url(#hero-hatch);
+  }
+
+  .faint-fill {
+    opacity: 0.45;
+  }
+
+  .inner {
+    fill: none;
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.25;
+  }
+
+  .spiral {
+    fill: none;
+    stroke: var(--igd-color-foreground-action);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .bar {
+    fill: var(--igd-color-background-action);
+  }
+
+  .dot {
+    fill: var(--igd-color-foreground-on-action);
+  }
+
+  .plate {
+    stroke: var(--igd-color-foreground-action);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .plate.solid {
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.5;
+  }
+
+  .plate.card {
+    fill: var(--igd-color-background-card);
+  }
+
+  .plate.tint {
+    fill: var(--igd-color-background-tint);
+  }
+
+  .plate.tint-strong {
+    fill: var(--igd-color-background-tint-strong);
+  }
+
+  .plate.hatch-over {
+    fill: url(#hero-hatch);
+    stroke: none;
+  }
+
+  .plate.lifted {
+    filter: var(--igd-shadow-popover-filter);
+  }
+
+  .card .box {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.5;
+  }
+
+  text {
+    font-family: var(--igd-font-body);
+  }
+
+  .title {
+    fill: var(--igd-color-foreground-heading);
+    font-family: var(--igd-font-display);
+    font-size: 24px;
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .aa {
+    fill: var(--igd-color-foreground-heading);
+    font-family: var(--igd-font-display);
+    font-size: 112px;
+    font-weight: var(--igd-font-weight-bold);
+    letter-spacing: -0.03em;
+  }
+
+  .divider,
+  .stem,
+  .lead {
+    stroke: var(--igd-color-border-control);
+    stroke-width: 1.5;
+  }
+
+  .lead {
+    stroke-dasharray: 5 5;
+  }
+
+  .node {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-foreground-subtle);
+    stroke-width: 1.75;
+  }
+
+  .line {
+    fill: var(--igd-color-foreground-heading);
+  }
+
+  .line.faint {
+    fill: var(--igd-color-foreground-faint);
+  }
+
+  .link {
+    fill: var(--igd-color-foreground-link);
+    font-size: 18px;
+    text-decoration: underline;
+  }
+
+  .swatch {
+    fill: var(--igd-color-background-tint);
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.5;
+  }
+
+  .label {
+    fill: var(--igd-color-foreground-default);
+    font-size: 18px;
+  }
+
+  .label.strong {
+    fill: var(--igd-color-foreground-heading);
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .value {
+    fill: var(--igd-color-foreground-subtle);
+    font-size: 16px;
+  }
+</style>

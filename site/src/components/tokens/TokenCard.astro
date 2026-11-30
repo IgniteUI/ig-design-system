@@ -158,9 +158,10 @@ const style = [`${property}: var(${custom})`, on && `background: var(${cssVar(on
     margin: var(--igd-space-stack-sm) var(--igd-space-gap-sm) var(--igd-space-stack-lg);
   }
 
-  /* The list view: one row per token, the preview small, then the name, the use and the value side by side. */
+  /* The list view: one row per token, the preview small, then the name, the use and the value side by side.
+     The value column has a ceiling, so a long value such as a gradient wraps instead of squeezing the use. */
   :global([data-view="list"]) li {
-    grid-template-columns: var(--igd-size-control-sm) minmax(12rem, 18rem) minmax(0, 1fr) minmax(5rem, auto);
+    grid-template-columns: var(--igd-size-control-sm) minmax(12rem, 18rem) minmax(0, 1fr) minmax(5rem, 16rem);
     align-items: center;
     column-gap: var(--igd-space-gap-md);
     padding: var(--igd-space-inset-xs) 0;
@@ -196,6 +197,7 @@ const style = [`${property}: var(${custom})`, on && `background: var(${cssVar(on
   :global([data-view="list"]) li > :global(output) {
     grid-column: 4;
     grid-row: 1 / span 2;
+    overflow-wrap: anywhere;
   }
 
   :global([data-view="list"]) .from {
@@ -203,8 +205,8 @@ const style = [`${property}: var(${custom})`, on && `background: var(${cssVar(on
     grid-row: 2;
   }
 
-  /* breakpoint-md: the name and the value share a line above the use. */
-  @media (max-width: 768px) {
+  /* A narrow content column: the name and the value share a line above the use. */
+  @container (max-width: 52rem) {
     :global([data-view="list"]) li {
       grid-template-columns: var(--igd-size-control-sm) minmax(0, 1fr) auto;
     }

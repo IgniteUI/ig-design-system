@@ -16,6 +16,21 @@ afterAll(async () => {
   await site?.stop();
 });
 
+/** Clicks the theme switch and waits until the variant has changed, which happens inside a view transition. */
+const switchTheme = async (page: Page) => {
+  const before = await page.getAttribute("html", "data-theme");
+  await page.click("[data-theme-toggle]");
+  for (let i = 0; i < 100; i++) {
+    const [theme, switching] = await page.evaluate(() => [
+      document.documentElement.getAttribute("data-theme"),
+      document.documentElement.hasAttribute("data-theme-switch"),
+    ]);
+    if (theme !== before && !switching) return;
+    await page.waitForTimeout(20);
+  }
+  throw new Error(`The theme switch did not leave the ${before} variant.`);
+};
+
 const open = async (
   route: string,
   width = 1280,
@@ -63,8 +78,12 @@ describe("every page in a browser", () => {
     "/%s at %ipx loads without an error, a failed request or sideways scroll",
     async (route, width) => {
       const { page, problems } = await open(route, width);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
+      const overflow = await page.evaluate(() =>
+        Math.max(
+          0,
+          document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
       );
       await page.close();
       expect(problems).toEqual([]);
@@ -83,7 +102,7 @@ describe("the theme button", () => {
           .map((logo) => logo.className.match(/light|dark/)?.[0]),
       );
     expect(await shown()).toEqual(["light"]);
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     expect(await page.getAttribute("html", "data-theme")).toBe("dark");
     expect(await page.getAttribute("[data-theme-toggle]", "aria-pressed")).toBe(
       "true",
@@ -102,7 +121,7 @@ describe("the theme button", () => {
     expect(await toggle.locator("svg:visible").getAttribute("class")).toContain(
       "moon",
     );
-    await toggle.click();
+    await switchTheme(page);
     expect(await toggle.locator("svg:visible").getAttribute("class")).toContain(
       "sun",
     );
@@ -117,10 +136,10 @@ describe("the theme button", () => {
 
   it("keeps the dark variant on the next page once it is chosen, and returns to light when switched back", async () => {
     const { page } = await open("concepts/");
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     await page.goto(`${site.origin}/tokens/colour/`);
     expect(await page.getAttribute("html", "data-theme")).toBe("dark");
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     await page.reload();
     expect(await page.getAttribute("html", "data-theme")).toBe("light");
     await page.close();
@@ -132,7 +151,7 @@ describe("the dark variant notice", () => {
     const { page } = await open("concepts/");
     const notice = page.locator("[data-dark-notice]");
     expect(await notice.isVisible()).toBe(false);
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     expect(await notice.isVisible()).toBe(true);
     expect(await notice.textContent()).toContain(
       "The dark variant is not final.",
@@ -169,20 +188,24 @@ describe("the dark variant notice", () => {
       };
     });
     expect(stuck).toEqual({ notice: 0, header: true });
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     expect(await notice.isVisible()).toBe(false);
     await page.close();
   });
 
   it("does not scroll sideways at 320px", async () => {
     const { page } = await open("concepts/", 320);
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
+      await page.evaluate(() =>
+        Math.max(
+          0,
+          document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
       ),
     ).toBe(0);
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     await page.close();
   });
 });
@@ -195,8 +218,8 @@ describe("Tab through the sticky bars", () => {
   ])(
     "at %ipx in the %s variant moves focus through the top bar and the section list without scrolling the page",
     async (width, variant) => {
-      const { page } = await open("tokens/colour/", width);
-      if (variant === "dark") await page.click("[data-theme-toggle]");
+      const { page } = await open("engine/", width);
+      if (variant === "dark") await switchTheme(page);
       await page.evaluate(() => {
         document.documentElement.style.scrollBehavior = "auto";
         scrollTo(0, 3000);
@@ -217,15 +240,13 @@ describe("Tab through the sticky bars", () => {
 });
 
 describe("the landing page", () => {
-  it("opens a page with the top bar from a card, and its logo leads back", async () => {
+  it("opens a part of the site from a card, and the logo in the top bar leads back", async () => {
     const { page } = await open("");
-    expect(await page.locator("header.top").count()).toBe(0);
-    await page.click('.needs a[href="/guide/"]');
+    await page.click('.parts a[href="/guide/"]');
     await page.waitForURL(/\/guide\/$/);
-    expect(await page.locator("header.top").isVisible()).toBe(true);
     await page.click("header.top a.brand");
     await page.waitForURL(`${site.origin}/`);
-    expect(await page.locator(".needs a").count()).toBe(5);
+    expect(await page.locator(".parts a").count()).toBe(6);
     await page.close();
   });
 });
@@ -247,11 +268,11 @@ describe("the skip link", () => {
 
 describe("the section list", () => {
   it("tints the row of the section in view, as the top bar marks the open page", async () => {
-    const { page } = await open("tokens/colour/");
-    await page.click('[data-section-nav] a[href="#colour-foreground"]');
+    const { page } = await open("engine/");
+    await page.click('[data-section-nav] a[href="#spacing"]');
     // The jump scrolls smoothly, and the row is marked once the scroll ends.
     await page.waitForSelector(
-      '[data-section-nav] a[href="#colour-foreground"][aria-current="true"]',
+      '[data-section-nav] a[href="#spacing"][aria-current="true"]',
     );
     const rows = await page.evaluate(() =>
       [
@@ -274,11 +295,9 @@ describe("the section list", () => {
       return colour;
     });
     expect(rows.filter((r) => r.fill === tint).map((r) => r.hash)).toEqual([
-      "#colour-foreground",
+      "#spacing",
     ]);
-    expect(rows.find((r) => r.hash === "#colour-foreground")?.current).toBe(
-      "true",
-    );
+    expect(rows.find((r) => r.hash === "#spacing")?.current).toBe("true");
     expect(rows.every((r) => r.border === "0px")).toBe(true);
     await page.close();
   });
@@ -323,7 +342,11 @@ describe("the section list on a phone", () => {
           oneRow: new Set(tops).size === 1,
           scrolls: list.scrollWidth > list.clientWidth,
           inView: link.left >= row.left && link.right <= row.right,
-          sideways: document.documentElement.scrollWidth - window.innerWidth,
+          sideways: Math.max(
+            0,
+            document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          ),
         };
       });
       expect(result).toEqual({
@@ -758,7 +781,7 @@ describe("the dials of the guide", () => {
 
   it("keeps the card of a light region light when the page is dark", async () => {
     const { page } = await open("concepts/");
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     const fills = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
@@ -773,29 +796,32 @@ describe("the dials of the guide", () => {
 });
 
 describe("the filter of the Tokens page", () => {
-  it("sits above the section list, not in the top bar", async () => {
+  it("opens the content, above the title, not in the top bar or a sidebar", async () => {
     const { page } = await open("tokens/colour/");
-    expect(await page.locator("[data-section-nav] [data-filter]").count()).toBe(
-      1,
-    );
-    expect(await page.locator("header [data-filter]").count()).toBe(0);
+    expect(await page.locator("main [data-token-search]").count()).toBe(1);
+    expect(await page.locator("[data-section-nav]").count()).toBe(0);
+    expect(await page.locator("header [data-token-search]").count()).toBe(0);
     await page.close();
   });
 
-  it("keeps the tokens whose name or note has the word, and counts them", async () => {
+  it("searches every family and, while it has text, shows only its results", async () => {
     const { page } = await open("tokens/colour/");
-    const all = await page.locator("[data-token]:visible").count();
-    await page.fill("[data-filter]", "hover");
-    const kept = await page.locator("[data-token]:not([hidden])").count();
-    expect(kept).toBeGreaterThan(0);
-    expect(kept).toBeLessThan(all);
-    expect(await page.textContent("[data-filter-matches]")).toBe(
-      `${kept} matches`,
+    await page.fill("[data-token-search]", "radius-action");
+    expect(
+      await page
+        .locator("[data-token-search-results] li:not([hidden])")
+        .count(),
+    ).toBe(1);
+    expect(await page.textContent("[data-token-search-count]")).toBe(
+      "1 token matches.",
     );
-    expect(await page.locator("#radius").isHidden()).toBe(true);
-
-    await page.fill("[data-filter]", "no-such-token-xyz");
-    expect(await page.locator("[data-filter-empty]").isVisible()).toBe(true);
+    expect(await page.locator("main h1").isHidden()).toBe(true);
+    await page.fill("[data-token-search]", "no-such-token-xyz");
+    expect(await page.textContent("[data-token-search-count]")).toMatch(
+      /^No token matches/,
+    );
+    await page.fill("[data-token-search]", "");
+    expect(await page.locator("main h1").isVisible()).toBe(true);
     await page.close();
   });
 
@@ -923,7 +949,7 @@ const contrast = (page: Page, a: string, b: string) =>
 
 describe("a jump to a section on a narrow screen", () => {
   it.each([
-    ["tokens/colour/", "#colour-foreground", 390],
+    ["engine/", "#elevation", 390],
     ["logo/", "#rules", 390],
     ["adopting/", "#5-check-it", 390],
     ["concepts/", "#type", 800],
@@ -1007,73 +1033,42 @@ describe("the tables of the Tokens page on a phone", () => {
 });
 
 describe("the filter of the Tokens page, beyond names", () => {
-  it("finds a token by its rendered value", async () => {
-    const { page } = await open("tokens/colour/");
-    await page.fill("[data-filter]", "#155dfc");
+  it("finds a token by the value it renders in the variant shown", async () => {
+    const { page } = await open("tokens/radius/");
+    await page.fill("[data-token-search]", "#155dfc");
     expect(
-      await page.locator('[data-token="color-background-action"]').isVisible(),
-    ).toBe(true);
-    expect(await page.textContent("[data-filter-matches]")).toMatch(
-      /^\d+ match/,
-    );
+      await page
+        .locator(
+          `${"[data-token-search-results] li:not([hidden])"} a[href$="#color-background-action"]`,
+        )
+        .count(),
+    ).toBe(1);
     await page.close();
   });
 
   it("counts the matches of each section in the section list, and puts the totals back", async () => {
-    const { page } = await open("tokens/radius/");
+    const { page } = await open("engine/");
     const count = () =>
       page
-        .locator('[data-section-list] a[href="#tokens"] .count')
+        .locator('[data-section-list] a[href="#spacing"] .count')
         .evaluate((el) => el.firstChild?.textContent?.trim());
     const total = await count();
-    await page.fill("[data-filter]", "radius-action");
+    await page.fill("[data-filter]", "space-2xs");
     expect(await count()).toBe("1");
     await page.fill("[data-filter]", "");
     expect(await count()).toBe(total);
     await page.close();
   });
 
-  it("opens the component colours for a match there, and closes them again when cleared", async () => {
-    const { page } = await open("tokens/colour/");
-    const open_ = () =>
-      page
-        .locator("details.fold")
-        .evaluate((d) => (d as HTMLDetailsElement).open);
-    expect(await open_()).toBe(false);
-    await page.fill("[data-filter]", "footer");
-    expect(await open_()).toBe(true);
-    await page.fill("[data-filter]", "");
-    expect(await open_()).toBe(false);
-    await page.close();
-  });
-
-  it("applies the filter of the address, and writes the filter to it", async () => {
+  it("applies the search of the address, and writes the search to it", async () => {
     const { page } = await open("tokens/radius/?q=radius-action");
     await page.waitForFunction(
       () =>
-        document.querySelector("[data-filter-matches]")?.textContent ===
-        "1 match",
+        document.querySelector("[data-token-search-count]")?.textContent ===
+        "1 token matches.",
     );
-    await page.fill("[data-filter]", "inset");
+    await page.fill("[data-token-search]", "inset");
     expect(new URL(page.url()).searchParams.get("q")).toBe("inset");
-    await page.close();
-  });
-
-  it("shows the first match when the reader filters from further down the page", async () => {
-    const { page } = await open("tokens/colour/");
-    await page.evaluate(() => {
-      document.documentElement.style.scrollBehavior = "auto";
-      document.getElementById("size")?.scrollIntoView();
-    });
-    await page.fill("[data-filter]", "action");
-    expect(
-      await page.evaluate(() => {
-        const first = document.querySelector("[data-token]:not([hidden])");
-        if (!first) return false;
-        const box = first.getBoundingClientRect();
-        return box.top >= 0 && box.top < innerHeight;
-      }),
-    ).toBe(true);
     await page.close();
   });
 });
@@ -1338,8 +1333,12 @@ describe("the guide, without a hero", () => {
   it("does not scroll sideways at 320px", async () => {
     const { page } = await open("concepts/", 320);
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
+      await page.evaluate(() =>
+        Math.max(
+          0,
+          document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
       ),
     ).toBe(0);
     await page.close();
@@ -1372,7 +1371,13 @@ describe("the section being read", () => {
     async (hash) => {
       const { page } = await open("guide/", 1440);
       await page.click(`[data-section-list] a[href="${hash}"]`);
-      await page.waitForTimeout(600);
+      // The jump scrolls smoothly; the row is marked once it ends.
+      await page
+        .waitForSelector(
+          `[data-section-list] a[href="${hash}"][aria-current="true"]`,
+          { timeout: 3000 },
+        )
+        .catch(() => {});
       expect(
         await page.getAttribute(
           '[data-section-list] a[aria-current="true"]',
@@ -1386,7 +1391,7 @@ describe("the section being read", () => {
   it.each([
     ["concepts/", "colour", 1280],
     ["concepts/", "colour", 390],
-    ["tokens/colour/", "colour-background", 1280],
+    ["engine/", "spacing", 1280],
   ])(
     "on /%s is #%s while its content fills the screen, not the section after it",
     async (route, id, width) => {
@@ -1444,53 +1449,56 @@ describe("the section being read", () => {
 });
 
 describe("a filter, where the result shows", () => {
-  it("finds a value from the address, once the values are written", async () => {
+  it("finds a value from the address", async () => {
     const { page } = await open("tokens/colour/?q=%23155dfc");
     await page.waitForFunction(() =>
-      /^\d+ match/.test(
-        document.querySelector("[data-filter-matches]")?.textContent ?? "",
+      /match/.test(
+        document.querySelector("[data-token-search-count]")?.textContent ?? "",
       ),
     );
     expect(
-      await page.locator('[data-token="color-background-action"]').isVisible(),
-    ).toBe(true);
-    expect(await page.locator("[data-filter-empty]").isVisible()).toBe(false);
+      await page
+        .locator(
+          `${"[data-token-search-results] li:not([hidden])"} a[href$="#color-background-action"]`,
+        )
+        .count(),
+    ).toBe(1);
     await page.close();
   });
 
   it("follows the theme: a value of the dark variant is found after the switch", async () => {
     const { page } = await open("tokens/colour/");
-    await page.click("[data-theme-toggle]");
+    await switchTheme(page);
     const dark =
       (
         await page.textContent(
           '[data-token="color-foreground-link-hover"] output',
         )
       )?.trim() ?? "";
-    await page.click("[data-theme-toggle]");
-    await page.fill("[data-filter]", dark);
-    const light = await page
-      .locator('[data-token="color-foreground-link-hover"]')
-      .isVisible();
-    await page.click("[data-theme-toggle]");
-    await page.waitForFunction(
-      () =>
-        !document.querySelector<HTMLElement>(
-          '[data-token="color-foreground-link-hover"]',
-        )?.hidden,
+    await switchTheme(page);
+    await page.fill("[data-token-search]", dark);
+    const result = page.locator(
+      `${"[data-token-search-results] li:not([hidden])"} a[href$="#color-foreground-link-hover"]`,
     );
-    expect(light).toBe(false);
+    expect(await result.count()).toBe(0);
+    await switchTheme(page);
+    expect(await result.count()).toBe(1);
     await page.close();
   });
 
   it.each([
-    ["tokens/spacing/", "gap", "[data-token]:not([hidden])"],
-    ["migration/", "radius", "article tbody tr:not([hidden])"],
+    [
+      "tokens/spacing/",
+      "gap",
+      "[data-token-search-results] li:not([hidden])",
+      "[data-token-search]",
+    ],
+    ["migration/", "radius", "article tbody tr:not([hidden])", "[data-filter]"],
   ])(
     "on /%s at 390px puts the first match on the first screen",
-    async (route, word, match) => {
+    async (route, word, match, field) => {
       const { page } = await open(route, 390);
-      await page.fill("[data-filter]", word);
+      await page.fill(field, word);
       await page.waitForTimeout(100);
       const top = await page
         .locator(match)
@@ -1511,11 +1519,11 @@ describe("a filter, where the result shows", () => {
 
   it("clears with Escape wherever the focus is", async () => {
     const { page } = await open("tokens/radius/");
-    await page.fill("[data-filter]", "radius-action");
-    await page.focus('[data-token="radius-action"] button[data-copy]');
+    await page.fill("[data-token-search]", "radius-action");
+    await page.focus(`${"[data-token-search-results] li:not([hidden])"} a`);
     await page.keyboard.press("Escape");
-    expect(await page.inputValue("[data-filter]")).toBe("");
-    expect(await page.textContent("[data-filter-matches]")).toBe("");
+    expect(await page.inputValue("[data-token-search]")).toBe("");
+    expect(await page.locator("main h1").isVisible()).toBe(true);
     await page.close();
   });
 });
@@ -1657,4 +1665,49 @@ describe("a page of the Guide on a narrow screen", () => {
     ).toBe("underline");
     await page.close();
   });
+});
+
+describe("the phone menu", () => {
+  it("at 390px hides the pages behind a button that opens them, and Escape closes them", async () => {
+    const { page } = await open("concepts/", 390);
+    const nav = page.locator("header.top nav");
+    const menu = page.locator("[data-menu]");
+    expect(await nav.isVisible()).toBe(false);
+    await menu.click();
+    expect(await menu.getAttribute("aria-expanded")).toBe("true");
+    expect(await nav.locator("a").count()).toBe(6);
+    expect(await nav.isVisible()).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await nav.isVisible()).toBe(false);
+    expect(
+      await page.evaluate(() =>
+        document.activeElement?.hasAttribute("data-menu"),
+      ),
+    ).toBe(true);
+    await page.close();
+  });
+
+  it("at 1280px shows the pages in the bar and no menu button", async () => {
+    const { page } = await open("concepts/", 1280);
+    expect(await page.locator("header.top nav").isVisible()).toBe(true);
+    expect(await page.locator("[data-menu]").isVisible()).toBe(false);
+    await page.close();
+  });
+});
+
+describe("the Tokens pages", () => {
+  it.each(["tokens/", "tokens/colour/"])(
+    "/%s keeps its search or filter in view and lists no sections",
+    async (route) => {
+      const { page } = await open(route);
+      expect(await page.locator("[data-section-list]").count()).toBe(0);
+      expect(
+        await page
+          .locator("[data-filter], [data-token-search]")
+          .first()
+          .isVisible(),
+      ).toBe(true);
+      await page.close();
+    },
+  );
 });

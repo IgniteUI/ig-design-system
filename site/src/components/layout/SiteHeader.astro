@@ -16,13 +16,18 @@ const { current } = Astro.props;
 ---
 
 <header data-ig-scope class="top">
-  <a class="brand" href={href()} aria-label="Infragistics design system">
-    <img class="logo light" src={logo.src} width={logo.width} height={logo.height} alt="" />
-    <img class="logo dark" src={darkLogo.src} width={darkLogo.width} height={darkLogo.height} alt="" />
-    <img class="logo mark" src={mark.src} width={mark.width} height={mark.height} alt="" />
-    <span>Design system</span>
-  </a>
-  <nav aria-label="Pages">
+  <div class="start">
+    <a class="brand" href={href()} aria-label="Infragistics design system">
+      <img class="logo light" src={logo.src} width={logo.width} height={logo.height} alt="" />
+      <img class="logo dark" src={darkLogo.src} width={darkLogo.width} height={darkLogo.height} alt="" />
+      <img class="logo mark" src={mark.src} width={mark.width} height={mark.height} alt="" />
+    </a>
+  </div>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="site-pages" data-menu>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M4 7h16M4 12h16M4 17h16" /><path class="close" d="M6 6l12 12M18 6 6 18" /></svg>
+    <span class="sr">Pages</span>
+  </button>
+  <nav id="site-pages" aria-label="Pages">
     {
       PAGES.map((page) => (
         <a href={href(page.path)} aria-current={page.id === current ? "page" : undefined}>
@@ -39,7 +44,67 @@ const { current } = Astro.props;
   </div>
 </header>
 
+<script>
+  // The phone menu: the button shows and hides the pages; Escape and a click outside close it.
+  const header = document.querySelector<HTMLElement>("header.top");
+  const button = header?.querySelector<HTMLButtonElement>("[data-menu]");
+  const set = (open: boolean) => {
+    button?.setAttribute("aria-expanded", String(open));
+    header?.toggleAttribute("data-menu-open", open);
+  };
+  button?.addEventListener("click", () => set(button.getAttribute("aria-expanded") !== "true"));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && header?.hasAttribute("data-menu-open")) {
+      set(false);
+      button?.focus();
+    }
+  });
+  addEventListener("click", (e) => {
+    if (header && !header.contains(e.target as Node)) set(false);
+  });
+</script>
+
 <style>
+  /* The menu button shows on a phone only. */
+  .menu {
+    display: none;
+    place-items: center;
+    /* The size of the theme switch beside it, so opening and closing moves nothing. */
+    inline-size: var(--igd-size-control-sm);
+    block-size: var(--igd-size-control-sm);
+    padding: 0;
+    border: var(--igd-border-width-default) solid var(--igd-color-border-control);
+    border-radius: var(--igd-radius-action);
+    background: transparent;
+    color: var(--igd-color-foreground-control);
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .menu {
+      inline-size: var(--igd-size-control-lg);
+      block-size: var(--igd-size-control-lg);
+    }
+  }
+
+  .menu svg {
+    inline-size: var(--igd-size-icon-lg);
+    block-size: var(--igd-size-icon-lg);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--igd-size-icon-stroke-strong);
+    stroke-linecap: round;
+  }
+
+  .menu .close,
+  .menu[aria-expanded="true"] .open {
+    display: none;
+  }
+
+  .menu[aria-expanded="true"] .close {
+    display: inline;
+  }
+
   .top {
     position: sticky;
     inset-block-start: var(--notice-block-size, 0px);
@@ -52,7 +117,7 @@ const { current } = Astro.props;
     padding: var(--igd-space-inset-xs) var(--igd-container-gutter);
     background: var(--igd-nav-background);
     backdrop-filter: var(--igd-nav-backdrop-blur);
-    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-default);
+    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
   }
 
   .brand {
@@ -64,12 +129,6 @@ const { current } = Astro.props;
     line-height: var(--igd-type-title-md-line-height);
     font-weight: var(--igd-type-title-md-font-weight);
     color: var(--igd-color-foreground-heading);
-  }
-
-  .brand span {
-    padding-inline-start: var(--igd-space-inset-sm);
-    border-inline-start: var(--igd-border-width-default) solid var(--igd-color-border-default);
-    white-space: nowrap;
   }
 
   .logo {
@@ -152,7 +211,7 @@ const { current } = Astro.props;
     }
   }
 
-  /* breakpoint-lg: the symbol stands for the logo, so the name and the pages stay on one row. */
+  /* breakpoint-lg: the symbol stands for the logo, so the logo and the pages stay on one row. */
   @media (max-width: 1024px) {
     .logo.light,
     :global([data-theme="dark"]) .logo.dark {
@@ -162,14 +221,9 @@ const { current } = Astro.props;
     .logo.mark {
       display: block;
     }
-
-    .brand span {
-      padding-inline-start: 0;
-      border: 0;
-    }
   }
 
-  /* breakpoint-sm: a bar that scrolls away with the page, with the symbol standing for the logo and the name, and the pages on a row of their own. */
+  /* breakpoint-sm: a bar that scrolls away with the page, with the symbol standing for the logo, and the pages on a row of their own. */
   @media (max-width: 640px) {
     .top {
       position: static;
@@ -184,7 +238,6 @@ const { current } = Astro.props;
       margin-inline-start: auto;
     }
 
-    .brand span,
     .logo.light,
     :global([data-theme="dark"]) .logo.dark {
       display: none;
@@ -194,15 +247,59 @@ const { current } = Astro.props;
       display: block;
     }
 
-    nav {
+    .menu {
+      display: grid;
       order: 1;
+    }
+
+    /* The pages open under the bar as a list, one tap target each. */
+    nav {
+      display: none;
+      order: 2;
       flex-basis: 100%;
-      flex-wrap: wrap;
-      gap: 0;
+      flex-direction: column;
+      gap: var(--igd-space-gap-2xs);
+      padding-block: var(--igd-space-inset-xs) var(--igd-space-inset-sm);
+    }
+
+    .top[data-menu-open] nav {
+      display: flex;
     }
 
     nav a {
-      padding-inline: var(--igd-space-inset-xs);
+      min-block-size: var(--igd-size-control-lg);
+      padding-inline: var(--igd-space-inset-md);
+      font-size: var(--igd-type-body-md-font-size);
     }
   }
+
+  /* Wide screens: the logo at the start, the pages in the middle of the screen, the switches at the end. */
+  @media (min-width: 1025px) {
+    .top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    nav {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .bar,
+    .switches {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .switches {
+      justify-self: end;
+    }
+  }
+
+  .start {
+    display: flex;
+    align-items: center;
+    gap: var(--igd-space-gap-md);
+  }
+
 </style>

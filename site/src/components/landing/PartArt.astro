@@ -1,0 +1,367 @@
+---
+// The picture on a card for a part of the site, in the blueprint style of the landing picture. Colours are tokens and
+// the names it shows are real ones, so it follows the variant of the theme and the system.
+import mark from "@/assets/logos/ig-logomark.svg";
+import { cssVar, tokens } from "@/lib/design-system.ts";
+import { groupColours, pick, rampOf } from "@/lib/tokens.ts";
+import { SMALLEST } from "@/data/logo.ts";
+import { COLOR } from "@root/src/rename-map.ts";
+
+interface Props {
+  name: "concepts" | "guide" | "tokens" | "engine" | "logo" | "migration";
+}
+
+const { name } = Astro.props;
+const id = `part-${name}`;
+
+const { raw } = groupColours(tokens.color.tokens);
+const primary = rampOf(raw.primary ?? []);
+const [action, tile] = pick(tokens.color.tokens, ["color-background-action", "tile-3"], "colour");
+const [inset] = pick(tokens.spacing.tokens, ["space-inset-md"], "spacing");
+// A rename the migration guide lists: an old name and the name that replaces it.
+const OLD = "action";
+const renamed = (COLOR as Record<string, string>)[OLD];
+if (!renamed) throw new Error(`The migration picture shows the rename of "${OLD}", which src/rename-map.ts does not list. Pick another.`);
+
+// The logomark's height, never below the smallest the brand book allows.
+const MARK = Math.max(44, SMALLEST.mark);
+
+const plate = (cx: number, cy: number, w = 62, h = 32) => `M${cx} ${cy - h} L${cx + w} ${cy} L${cx} ${cy + h} L${cx - w} ${cy} Z`;
+const grid = [...Array.from({ length: 15 }, (_, i) => ({ x1: i * 20, y1: 0, x2: i * 20, y2: 140 })), ...Array.from({ length: 8 }, (_, i) => ({ x1: 0, y1: i * 20, x2: 280, y2: i * 20 }))];
+---
+
+<svg class="part-art" viewBox="0 0 280 140" aria-hidden="true" data-ig-scope>
+  <defs>
+    <pattern id={`${id}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" class="hatch" />
+    </pattern>
+    <radialGradient id={`${id}-fade`}><stop offset="0.35" stop-color="white" /><stop offset="1" stop-color="black" /></radialGradient>
+    <mask id={`${id}-mask`}><rect width="280" height="140" fill={`url(#${id}-fade)`} /></mask>
+  </defs>
+  <g class="grid" mask={`url(#${id}-mask)`}>{grid.map((l) => <line {...l} />)}</g>
+
+  {
+    name === "concepts" && (
+      <g>
+        <circle class="ring" cx="140" cy="72" r="56" />
+        <line class="ring" x1="70" y1="72" x2="210" y2="72" />
+        <path class="plate strong" d={plate(140, 92)} />
+        <path class="plate" d={plate(140, 74)} />
+        <path class="plate tint" d={plate(140, 56)} />
+        <path class="hatched" fill={`url(#${id}-hatch)`} d={plate(140, 56)} />
+        <circle class="node" cx="214" cy="40" r="5" />
+        <line class="lead" x1="190" y1="52" x2="210" y2="42" />
+        <text class="tag" x="222" y="44">colour</text>
+        <circle class="node" cx="66" cy="104" r="5" />
+        <line class="lead" x1="92" y1="94" x2="70" y2="102" />
+        <text class="tag" x="18" y="122">space</text>
+      </g>
+    )
+  }
+
+  {
+    name === "guide" && (
+      <g>
+        <g class="tilt">
+          <rect class="sheet" x="78" y="16" width="124" height="112" rx="10" />
+          <rect class="bar" x="78" y="16" width="124" height="18" rx="10" />
+          <rect class="bar" x="78" y="26" width="124" height="8" />
+          {[0, 1, 2, 3].map((i) => (
+            <>
+              <rect class:list={["box", { done: i < 3 }]} x="92" y={46 + i * 20} width="12" height="12" rx="3" />
+              {i < 3 && <path class="tick" d={`M95 ${52 + i * 20} l3 3 l5 -6`} />}
+              <rect class="line" x="112" y={49 + i * 20} width={[70, 54, 62, 40][i]} height="6" rx="3" />
+            </>
+          ))}
+        </g>
+        <path class="cursor" d="M206 92 l0 26 l7 -7 l5 11 l5 -2 l-5 -11 l10 0 Z" />
+      </g>
+    )
+  }
+
+  {
+    name === "tokens" && (
+      <g>
+        <rect class="search" x="40" y="18" width="200" height="26" rx="13" />
+        <circle class="lens" cx="58" cy="31" r="6" />
+        <line class="lens" x1="62" y1="35" x2="67" y2="40" />
+        <text class="mono faint-text" x="74" y="35">color-foreground</text>
+        {[
+          { y: 56, swatch: `var(${cssVar(action.name)})`, text: action.name },
+          { y: 82, swatch: `var(${cssVar(tile.name)})`, text: tile.name },
+          { y: 108, swatch: "", text: inset.name },
+        ].map((row) => (
+          <>
+            <rect class="chip" x="40" y={row.y} width="200" height="22" rx="11" />
+            {row.swatch ? (
+              <circle cx="54" cy={row.y + 11} r="6" style={`fill: ${row.swatch}`} />
+            ) : (
+              <rect class="space" x="48" y={row.y + 5} width="12" height="12" rx="2" />
+            )}
+            <text class="mono" x="68" y={row.y + 15}>{row.text}</text>
+          </>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    name === "engine" && (
+      <g>
+        <circle cx="44" cy="70" r="20" style={`fill: var(${cssVar(primary[5]?.name ?? action.name)})`} />
+        <circle class="ring" cx="44" cy="70" r="28" />
+        <text class="tag" x="28" y="114">seed</text>
+        <path class="flow" d="M76 70 H98" />
+        <path class="arrow" d="M94 65 l6 5 l-6 5" />
+        <g>
+          {primary.map((step, i) => (
+            <rect x={108} y={18 + i * 10.4} width="34" height="10.4" style={`fill: var(${cssVar(step.name)})`} />
+          ))}
+          <rect class="frame-line" x="108" y="18" width="34" height={10.4 * primary.length} rx="2" />
+        </g>
+        <path class="flow" d="M150 70 H172" />
+        <path class="arrow" d="M168 65 l6 5 l-6 5" />
+        <rect class="chip" x="182" y="54" width="86" height="32" rx="16" />
+        <circle cx="198" cy="70" r="7" style={`fill: var(${cssVar(action.name)})`} />
+        <text class="mono" x="210" y="74">action</text>
+      </g>
+    )
+  }
+
+  {
+    name === "logo" && (
+      <g>
+        {/* The brand book's rules: clear space half the mark's height on every side, kept empty; no outline, tilt or effect. */}
+        <rect class="clear-area" x={140 - MARK / 2 - MARK / 2} y={70 - MARK / 2 - MARK / 2} width={MARK * 2} height={MARK * 2} />
+        <image href={mark.src} x={140 - MARK / 2} y={70 - MARK / 2} width={MARK} height={MARK} />
+        <line class="measure" x1={140 - MARK} y1={70 + MARK + 10} x2={140 - MARK / 2} y2={70 + MARK + 10} />
+        <line class="measure" x1={140 - MARK} y1={70 + MARK + 6} x2={140 - MARK} y2={70 + MARK + 14} />
+        <line class="measure" x1={140 - MARK / 2} y1={70 + MARK + 6} x2={140 - MARK / 2} y2={70 + MARK + 14} />
+        <text class="tag" x={140 - MARK / 2 + 8} y={70 + MARK + 14}>clear space: half the height</text>
+        <circle class="node" cx="52" cy="38" r="5" />
+        <circle class="node" cx="228" cy="102" r="5" />
+      </g>
+    )
+  }
+
+  {
+    name === "migration" && (
+      <g>
+        <g class="tilt-left">
+          <rect class="sheet" x="12" y="38" width="90" height="64" rx="10" />
+          <text class="tag" x="24" y="58">v1</text>
+          <text class="mono strike" x="24" y="82">--{OLD}</text>
+          <line class="struck" x1="22" y1="78" x2="76" y2="78" />
+        </g>
+        <path class="flow" d="M108 70 H128" />
+        <path class="arrow" d="M124 65 l6 5 l-6 5" />
+        <g class="tilt-right">
+          <rect class="sheet raised" x="138" y="28" width="132" height="84" rx="10" />
+          <text class="tag action-text" x="150" y="50">v2</text>
+          <text class="mono" x="150" y="72">--igd-{renamed.split("-")[0]}-</text>
+          <text class="mono" x="150" y="88">{renamed.split("-").slice(1).join("-")}</text>
+        </g>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .part-art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .grid line {
+    stroke: var(--igd-color-border-subtle);
+    stroke-width: 1;
+  }
+
+  .hatch {
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+
+  .hatched {
+    stroke: none;
+  }
+
+  .ring,
+  .lead,
+  .measure {
+    fill: none;
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+  }
+
+  .measure {
+    stroke-dasharray: none;
+  }
+
+  .plate {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-foreground-action);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .plate.tint {
+    fill: var(--igd-color-background-tint);
+  }
+
+  .plate.strong {
+    fill: var(--igd-color-background-tint-strong);
+  }
+
+  .node {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-foreground-subtle);
+    stroke-width: 1.5;
+  }
+
+  text {
+    font-family: var(--igd-font-body);
+  }
+
+  .tag {
+    fill: var(--igd-color-foreground-subtle);
+    font-size: 11px;
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .mono {
+    fill: var(--igd-color-foreground-heading);
+    font-family: var(--igd-font-mono);
+    font-size: 10.5px;
+  }
+
+  .faint-text {
+    fill: var(--igd-color-foreground-faint);
+  }
+
+  .action-text {
+    fill: var(--igd-color-foreground-action);
+  }
+
+  .sheet {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.25;
+  }
+
+  .sheet.raised {
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.75;
+  }
+
+  .bar {
+    fill: var(--igd-color-background-action);
+  }
+
+  .box {
+    fill: none;
+    stroke: var(--igd-color-border-control);
+    stroke-width: 1.5;
+  }
+
+  .box.done {
+    fill: var(--igd-color-background-success);
+    stroke: var(--igd-color-foreground-success);
+  }
+
+  .tick {
+    fill: none;
+    stroke: var(--igd-color-foreground-success);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line {
+    fill: var(--igd-color-border-default);
+  }
+
+  .cursor {
+    fill: var(--igd-color-foreground-heading);
+    stroke: var(--igd-color-background-card);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .search,
+  .chip {
+    fill: var(--igd-color-background-card);
+    stroke: var(--igd-color-border-default);
+    stroke-width: 1.25;
+  }
+
+  .search {
+    stroke: var(--igd-color-border-action);
+  }
+
+  .lens {
+    fill: none;
+    stroke: var(--igd-color-foreground-faint);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .space {
+    fill: var(--igd-color-background-tint);
+    stroke: var(--igd-color-border-action);
+  }
+
+  .flow,
+  .arrow {
+    fill: none;
+    stroke: var(--igd-color-foreground-action);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .frame-line {
+    fill: none;
+    stroke: var(--igd-color-border-default);
+  }
+
+  /* The clear space: the plain surface, covering the grid, marked by a dashed edge at its limit. */
+  .clear-area {
+    fill: var(--igd-color-background-subtle);
+    stroke: var(--igd-color-border-action);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+  }
+
+  .strike {
+    fill: var(--igd-color-foreground-faint);
+  }
+
+  .struck {
+    stroke: var(--igd-color-foreground-error);
+    stroke-width: 1.5;
+  }
+
+  .tilt,
+  .tilt-left,
+  .tilt-right {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .tilt {
+    transform: rotate(-4deg);
+  }
+
+  .tilt-left {
+    transform: rotate(-5deg);
+  }
+
+  .tilt-right {
+    transform: rotate(3deg);
+  }
+</style>

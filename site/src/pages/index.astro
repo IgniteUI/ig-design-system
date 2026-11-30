@@ -1,42 +1,85 @@
 ---
-// The landing page: the logo, a welcome and one card per part of the site. It has no top bar; every other page does,
-// and its logo leads back here.
-import darkLogo from "@/assets/logos/ig-logo-dark.svg";
-import logo from "@/assets/logos/ig-logo.svg";
+// The landing page: what the design system is, one card per part of the site, and a picture of each family of tokens.
+import Backdrop from "@/components/landing/Backdrop.astro";
+import FoundationArt from "@/components/landing/FoundationArt.astro";
+import HeroArt from "@/components/landing/HeroArt.astro";
+import PartArt from "@/components/landing/PartArt.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { href } from "@/lib/paths.ts";
 
-const NEEDS = [
-  { path: "guide/", title: "I need guidance", text: "Set up a site, build a component, and the rules to follow." },
-  { path: "concepts/", title: "I want to explore", text: "Colour, type, space, corners and shadows, in plain words and live examples." },
-  { path: "engine/", title: "I need to learn", text: "What the tokens are built from: the palette, the spacing steps and the elevations." },
-  { path: "logo/", title: "I need an asset", text: "The logo files, their colours, and how to place them." },
-  { path: "tokens/", title: "I am looking for a design token", text: "Every token by family, with one search across them all." },
-];
+const PARTS = [
+  { icon: "concepts", path: "concepts/", title: "Concepts", text: "Colour, type, space, corners and shadows, in plain words and live examples." },
+  { icon: "guide", path: "guide/", title: "Guide", text: "Set up a site, build a component, and the rules to follow." },
+  { icon: "tokens", path: "tokens/", title: "Tokens", text: "Every token by family, with one search across them all." },
+  { icon: "engine", path: "engine/", title: "Engine", text: "What the tokens are built from: the palette, the spacing steps and the elevations." },
+  { icon: "logo", path: "logo/", title: "Brand book", text: "The logo files, their colours, and how to place them." },
+  { icon: "migration", path: "migration/", title: "Migration", text: "What to change in a site when you move to a new major version." },
+] as const;
+
+const FOUNDATIONS = [
+  { kind: "colour", path: "concepts/#colour", title: "Colour", text: "Every colour is named for its job, so it is right in the light and the dark variant." },
+  { kind: "type", path: "concepts/#type", title: "Type", text: "A small set of type roles, from page titles to captions." },
+  { kind: "spacing", path: "concepts/#spacing", title: "Spacing", text: "One scale for the space inside, between and around things." },
+  { kind: "corners", path: "concepts/#corners", title: "Corners", text: "Each kind of element has its own corner, from controls to cards." },
+] as const;
 ---
 
-<BaseLayout bare>
+<BaseLayout current="home">
+  <div class="stage">
+  <Backdrop />
   <main id="content" tabindex="-1" data-ig-scope class="landing">
-    <header class="welcome">
-      <img class="logo light" src={logo.src} width={logo.width} height={logo.height} alt="Infragistics" />
-      <img class="logo dark" src={darkLogo.src} width={darkLogo.width} height={darkLogo.height} alt="Infragistics" />
-      <h1>The Infragistics design system</h1>
-      <p class="intro">
-        Every colour, size and space of the Infragistics sites has a name that says what it is for. These pages show
-        what the system offers, in plain words and pictures. The names and values are on the{" "}
-        <a href={href("tokens/")}>Tokens</a> page; how to build with it is in the <a href={href("guide/")}>Guide</a>.
-      </p>
-    </header>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-text">
+        <h1 id="title">The Infragistics design system</h1>
+        <p class="hero-intro">
+          Every colour, size and space of the Infragistics sites has a name that says what it is for. These pages
+          show what the system offers, in plain words and pictures.
+        </p>
+        <div class="actions">
+          <a class="action primary" href={href("concepts/")}>
+            Start with Concepts
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+          </a>
+          <a class="action" href={href("tokens/")}>Browse the tokens</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <HeroArt />
+      </div>
+    </section>
 
-    <section aria-labelledby="needs">
-      <h2 id="needs">What do you need?</h2>
-      <ul class="needs">
+    <section aria-labelledby="parts">
+      <h2 id="parts" class="sr">The parts of the site</h2>
+      <ul class="parts">
         {
-          NEEDS.map((n) => (
+          PARTS.map((p) => (
             <li>
-              <a href={href(n.path)}>
-                <strong>{n.title}</strong>
-                <span>{n.text}</span>
+              <a href={href(p.path)}>
+                <span class="picture">
+                  <PartArt name={p.icon} />
+                </span>
+                <strong>{p.title}</strong>
+                <span>{p.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="inside">
+      <h2 id="inside">What's inside</h2>
+      <p class="lead">The families of tokens every page is built from, drawn from their real values.</p>
+      <ul class="foundations">
+        {
+          FOUNDATIONS.map((f) => (
+            <li>
+              <a href={href(f.path)}>
+                <span class="picture">
+                  <FoundationArt kind={f.kind} />
+                </span>
+                <strong>{f.title}</strong>
+                <span>{f.text}</span>
               </a>
             </li>
           ))
@@ -44,12 +87,20 @@ const NEEDS = [
       </ul>
     </section>
   </main>
+  </div>
 </BaseLayout>
 
 <style>
+  /* The full width of the window, with the backdrop behind the content and clipped at the window's edges. */
+  .stage {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+  }
+
   .landing {
     display: grid;
-    gap: var(--igd-space-gap-3xl);
+    gap: var(--igd-space-section);
     max-inline-size: var(--igd-container-max-width);
     margin-inline: auto;
     padding: var(--igd-space-section) var(--igd-container-gutter);
@@ -59,48 +110,159 @@ const NEEDS = [
     outline: none;
   }
 
-  .welcome {
+  /* The picture takes the right half; on a mid-size screen it reaches under the text, which stands on a blurred panel above it. */
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .hero-art {
+    grid-row: 1;
+    grid-column: 6 / -1;
+  }
+
+  /* A big screen has room for the whole picture beside the text. */
+  @media (min-width: 1280px) {
+    .hero-art {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    grid-column: 1 / span 6;
     display: grid;
     justify-items: start;
-    gap: var(--igd-space-gap-md);
+    gap: var(--igd-space-gap-lg);
+    padding: var(--igd-space-inset-2xl);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
+    border-radius: var(--igd-radius-card-featured);
+    background: hsl(from var(--igd-color-background-page) h s l / var(--igd-opacity-chip));
+    backdrop-filter: blur(var(--igd-space-sm));
   }
 
-  /* A big logo, as wide as a short paragraph and never wider than the screen. */
-  .logo {
-    inline-size: min(100%, 32rem);
-    block-size: auto;
-    margin-block-end: var(--igd-space-stack-lg);
+  /* breakpoint-lg: the picture goes under the text, with no overlap. */
+  @media (max-width: 1024px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--igd-space-gap-2xl);
+    }
+
+    .hero-art,
+    .hero-text {
+      grid-column: 1;
+      grid-row: auto;
+      margin-inline-end: 0;
+    }
+
+    .hero-text {
+      padding: 0;
+      border: 0;
+      background: none;
+      backdrop-filter: none;
+    }
   }
 
-  .welcome h1 {
+  .hero h1 {
     margin: 0;
   }
 
-  .welcome .intro {
+  .hero-intro {
     margin: 0;
-    max-inline-size: 44rem;
+    max-inline-size: 34rem;
+    color: var(--igd-color-foreground-subtle);
+    font-size: var(--igd-type-lead-font-size);
+    line-height: var(--igd-type-lead-line-height);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--igd-space-gap-sm);
+    margin-block-start: var(--igd-space-stack-sm);
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--igd-space-gap-xs);
+    min-block-size: var(--igd-size-control-lg);
+    padding-inline: var(--igd-space-inset-xl);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-control);
+    border-radius: var(--igd-radius-action);
+    color: var(--igd-color-foreground-heading);
+    font-weight: var(--igd-font-weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--igd-duration-fast) var(--igd-easing-default),
+      border-color var(--igd-duration-fast) var(--igd-easing-default);
+  }
+
+  /* The edge stays and the button fills on hover; an action-coloured edge is fainter than this one in the dark variant. */
+  .action:hover {
+    background: var(--igd-color-background-subtle);
+  }
+
+  .action.primary {
+    border-color: transparent;
+    background: var(--igd-color-background-action);
+    color: var(--igd-color-foreground-on-action);
+    box-shadow: var(--igd-shadow-action-sm);
+  }
+
+  .action.primary:hover {
+    background: var(--igd-color-background-action-hover);
+  }
+
+  .action svg {
+    inline-size: var(--igd-size-icon-md);
+    block-size: var(--igd-size-icon-md);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   h2 {
-    margin-block: 0 var(--igd-space-stack-md);
+    margin-block: 0 var(--igd-space-stack-xs);
   }
 
-  .needs {
+  .parts,
+  .foundations {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: var(--igd-space-gap-md);
+    gap: var(--igd-space-gap-lg);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .needs a {
+  /* Three columns at most, so the six parts make two even rows. */
+  .parts {
+    grid-template-columns: repeat(auto-fit, minmax(max(16rem, calc((100% - 2 * var(--igd-space-gap-lg)) / 3)), 1fr));
+  }
+
+  @media (max-width: 640px) {
+    .parts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .foundations {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .parts a,
+  .foundations a {
     display: grid;
     align-content: start;
     gap: var(--igd-space-gap-xs);
     block-size: 100%;
-    padding: var(--igd-space-inset-lg);
-    border: var(--igd-border-width-default) solid var(--igd-color-border-default);
+    padding: var(--igd-space-inset-xl);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
     border-radius: var(--igd-radius-card);
     background: var(--igd-color-background-card);
     color: var(--igd-color-foreground-subtle);
@@ -110,19 +272,46 @@ const NEEDS = [
       box-shadow var(--igd-duration-fast) var(--igd-easing-default);
   }
 
-  .needs a:hover {
-    border-color: var(--igd-color-background-action);
+  /* A quiet edge at rest; on hover the edge of an interactive element, which stands out in both variants. */
+  .parts a:hover,
+  .foundations a:hover {
+    border-color: var(--igd-color-border-control);
     box-shadow: var(--igd-shadow-card-hover);
   }
 
-  .needs strong {
+  .parts strong,
+  .foundations strong {
     color: var(--igd-color-foreground-heading);
     font-size: var(--igd-type-title-sm-font-size);
   }
 
-  /* The logo for the variant of the theme the page is in. */
-  :global([data-theme="dark"]) .logo.light,
-  :global([data-theme="light"]) .logo.dark {
-    display: none;
+  /* Each card rises into place as they scroll into view. Decorative, so browsers without scroll-driven animations show everything still. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .parts li,
+      .foundations li {
+        /* Longhands: the minifier would fold a timeline into the shorthand, which browsers reject. */
+        animation-name: rise;
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--igd-space-2xl));
+    }
+  }
+
+  .picture {
+    display: block;
+    margin-block-end: var(--igd-space-stack-sm);
+    padding: var(--igd-space-inset-md);
+    border-radius: var(--igd-radius-tile);
+    background: var(--igd-color-background-subtle);
   }
 </style>

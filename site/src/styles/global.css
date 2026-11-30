@@ -3,6 +3,8 @@
 /* The height of the dark variant notice; DarkNotice.astro sets it while the notice shows. */
 :root { --notice-block-size: 0px; --row-block-size: var(--igd-space-5xl); }
 /* A jump to a section scrolls smoothly; base.css turns it off for a reader who asks for reduced motion. */
+/* The scrollbar keeps its space on every page, so a short page and a long one line up and nothing shifts between them. */
+html { scrollbar-gutter: stable; }
 html { scroll-behavior: smooth; scroll-padding-block-start: calc(var(--igd-nav-height) + var(--notice-block-size, 0px) + var(--igd-space-stack-md)); }
 button { font: inherit; color: inherit; }
 code, output { font-family: var(--igd-font-mono); font-size: var(--igd-type-body-xs-font-size); }
@@ -58,3 +60,19 @@ main h3.plain { margin-block: var(--igd-space-stack-2xl) var(--igd-space-stack-s
 .count { color: var(--igd-color-foreground-faint); font-family: var(--igd-font-mono); font-size: var(--igd-type-body-2xs-font-size); font-weight: var(--igd-font-weight-regular); }
 .verdict { font-size: var(--igd-type-body-2xs-font-size); font-weight: var(--igd-font-weight-bold); letter-spacing: var(--igd-letter-spacing-label); text-transform: uppercase; color: var(--igd-color-foreground-success); }
 .verdict.dont { color: var(--igd-color-foreground-error); }
+
+/* Going to another page of the site fades the content out and the next in; the top bar stays in place. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+header.top { view-transition-name: top-bar; }
+/* The top bar is a picture of its own that does not animate, so only the content changes. */
+::view-transition-group(top-bar), ::view-transition-new(top-bar) { animation: none; }
+::view-transition-old(top-bar) { display: none; }
+::view-transition-old(root) { animation: var(--igd-duration-fast) var(--igd-easing-default) both page-out; }
+::view-transition-new(root) { animation: var(--igd-duration-slow) var(--igd-easing-default) both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+/* While the variant switches, the whole page is one picture that the new variant covers in a growing circle (theme.ts). */
+[data-theme-switch] header.top { view-transition-name: none; }
+[data-theme-switch]::view-transition-old(root),
+[data-theme-switch]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

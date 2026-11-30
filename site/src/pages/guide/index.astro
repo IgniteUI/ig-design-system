@@ -4,15 +4,39 @@ import Section from "@/components/layout/Section.astro";
 import CodeBlock from "@/components/ui/CodeBlock.astro";
 import LinkCards from "@/components/ui/LinkCards.astro";
 import SectionsLayout from "@/layouts/SectionsLayout.astro";
-import { CHECKS, checkCommand, installCommand, packageName, STYLESHEETS } from "@/lib/design-system.ts";
+import { CHECKS, checkCommand, installCommand, packageName, STYLESHEETS, tokens } from "@/lib/design-system.ts";
 import { href } from "@/lib/paths.ts";
 
 const sections = {
   install: { id: "install", title: "Install the package" },
   load: { id: "load", title: "Load the stylesheets" },
+  scale: { id: "type-scale", title: "Pick the type scale" },
   check: { id: "check", title: "Check the site" },
   agents: { id: "agents", title: "For AI agents" },
 };
+// The roles the type-scale table compares, with their size in each set.
+const px = (rem: string) => `${Math.round(Number.parseFloat(rem) * 16)}px`;
+const SCALE_ROLES = ["type-display-lg", "type-display-md", "type-title-md", "type-body-md"];
+const marketing = tokens.type.groups.flatMap((g) => g.styles);
+const docs = tokens.type.sets.docs;
+const scale = SCALE_ROLES.map((name) => {
+  const a = marketing.find((s) => s.name === name);
+  const b = docs.find((s) => s.name === name);
+  if (!a || !b)
+    throw new Error(`The type scale table compares "${name}", which a type set in tokens.json does not list. Change SCALE_ROLES in site/src/pages/guide/index.astro.`);
+  return { name, marketing: px(a.fontSize), docs: px(b.fontSize) };
+});
+const [heading] = scale;
+const SCALE_HTML = `<!-- A documentation site: the whole page -->
+<html lang="en" data-igd-type="docs">
+
+<!-- One region of a marketing page -->
+<article data-igd-type="docs">…</article>`;
+const SCALE_CSS = `/* ${heading.marketing} on a marketing page, ${heading.docs} on a docs page */
+.page-title {
+  font-size: var(--igd-${heading.name}-font-size);
+  line-height: var(--igd-${heading.name}-line-height);
+}`;
 const optional = STYLESHEETS.filter((s) => s.optional).map((s) => s.file);
 const listOf = (items: string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
@@ -34,10 +58,28 @@ const listOf = (items: string[]) =>
       {optional.map((file, i) => [i > 0 && " and ", <code>{file}</code>])} are optional.
     </p>
     <CodeBlock code={STYLESHEETS.map((s) => `@import '${packageName}/${s.file}';`).join("\n")} lang="css" label="the imports" />
-    <p class="lead after">
-      A documentation site puts <code>data-igd-type="docs"</code> on <code>&lt;html&gt;</code> for the smaller type
-      set. <code>data-theme="dark"</code> selects the dark variant.
+    <p class="lead after"><code>data-theme="dark"</code> on <code>&lt;html&gt;</code> selects the dark variant.</p>
+  </Section>
+
+  <Section {...sections.scale}>
+    <p class="lead">
+      A marketing site and a documentation site use different type sizes, and that is normal. A marketing page has few
+      words and large headings that carry one idea at a glance. A documentation page is read for a long time, beside
+      code and tables, so its headings are smaller and its steps closer together. The design system ships both scales.
+      The token names are the same in both; only the sizes change, so a component works on either kind of site.
     </p>
+    <table class="scale">
+      <thead><tr><th scope="col">Type role</th><th scope="col">Marketing</th><th scope="col">Documentation</th></tr></thead>
+      <tbody>
+        {scale.map((r) => <tr><th scope="row"><code>{r.name.replace("type-", "")}</code></th><td>{r.marketing}</td><td>{r.docs}</td></tr>)}
+      </tbody>
+    </table>
+    <p class="lead after">
+      The marketing scale is the default. A documentation site sets <code>data-igd-type="docs"</code> once, on{" "}
+      <code>&lt;html&gt;</code>; a page can also set it on one region.
+    </p>
+    <CodeBlock code={SCALE_HTML} lang="html" label="where the documentation scale is set" />
+    <CodeBlock code={SCALE_CSS} lang="css" label="a style that reads a type role" />
   </Section>
 
   <Section {...sections.check}>
@@ -64,6 +106,28 @@ const listOf = (items: string[]) =>
 
 <style>
   .lead.after {
+    margin-block-start: var(--igd-space-stack-md);
+  }
+
+  .scale {
+    margin-block: var(--igd-space-stack-md) 0;
+    border-collapse: collapse;
+    font-size: var(--igd-type-body-sm-font-size);
+  }
+
+  .scale :is(th, td) {
+    padding: var(--igd-space-inset-xs) var(--igd-space-inset-lg) var(--igd-space-inset-xs) 0;
+    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
+    text-align: start;
+  }
+
+  .scale thead th {
+    color: var(--igd-color-foreground-faint);
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .scale + .lead.after,
+  .lead.after + :global(*) {
     margin-block-start: var(--igd-space-stack-md);
   }
 </style>

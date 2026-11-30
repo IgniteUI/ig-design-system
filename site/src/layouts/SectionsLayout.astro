@@ -15,16 +15,25 @@ interface Props {
   sections: { id: string; title: string; count?: number; unit?: string; sub?: boolean; soon?: boolean }[];
   /** The section the page belongs to: its menu on the left, the sections on the right. */
   menu?: MenuId;
+  /** Whether the page lists its sections. A page whose search is always in view does not need the list; its control stays. */
+  list?: boolean;
 }
 
-const { title, current, sections, menu } = Astro.props;
+const { title, current, sections, menu, list = true } = Astro.props;
+const toc = list || Astro.slots.has("nav");
 ---
 
 <BaseLayout title={title} current={menu ?? current}>
   <slot name="bar" slot="bar" />
   <slot name="switches" slot="switches" />
-  <div class:list={["layout", { "with-menu": menu }]}>
-    <SectionNav sections={sections} heading={menu ? "On this page" : undefined}><slot name="nav" /></SectionNav>
+  <div class:list={["layout", { "with-menu": menu, "no-toc": !toc }]}>
+    {
+      toc && (
+        <SectionNav sections={list ? sections : []} heading={menu && list ? "On this page" : undefined}>
+          <slot name="nav" />
+        </SectionNav>
+      )
+    }
     {/* After the sticky section list, so Tab reaches the list and its filter before the menu. */}
     {menu && <SideNav menu={menu} />}
     <main id="content" tabindex="-1">
@@ -83,6 +92,25 @@ const { title, current, sections, menu } = Astro.props;
     .with-menu {
       grid-template-areas: "pages" "toc" "main";
       grid-template-rows: auto;
+    }
+  }
+
+  /* A page with no section list gives its column to the content. */
+  .no-toc {
+    grid-template-areas: "pages main";
+    grid-template-rows: auto;
+  }
+
+  @media (min-width: 1280px) {
+    .no-toc {
+      grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+      grid-template-areas: "pages main";
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .no-toc {
+      grid-template-areas: "pages" "main";
     }
   }
 </style>

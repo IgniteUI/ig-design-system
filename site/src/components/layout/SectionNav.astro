@@ -13,7 +13,7 @@ const { sections, heading } = Astro.props;
 <nav data-ig-scope aria-label={heading ?? "Sections"} data-section-nav>
   {heading && <p class="heading">{heading}</p>}
   <slot />
-  <ul class="sections" data-section-list>
+  {sections.length > 0 && <ul class="sections" data-section-list>
     {
       sections.map((section) => (
         <li class:list={{ sub: section.sub }}>
@@ -30,7 +30,7 @@ const { sections, heading } = Astro.props;
         </li>
       ))
     }
-  </ul>
+  </ul>}
 </nav>
 
 <script>
@@ -134,11 +134,23 @@ const { sections, heading } = Astro.props;
       gap: var(--igd-space-gap-2xs);
       overflow-x: auto;
       scrollbar-width: none;
-      background:
-        linear-gradient(90deg, var(--igd-color-background-page) 30%, transparent) left / var(--igd-space-2xl) 100% no-repeat local,
-        linear-gradient(270deg, var(--igd-color-background-page) 30%, transparent) right / var(--igd-space-2xl) 100% no-repeat local,
-        linear-gradient(90deg, var(--igd-color-border-default), transparent) left / var(--igd-space-sm) 100% no-repeat scroll,
-        linear-gradient(270deg, var(--igd-color-border-default), transparent) right / var(--igd-space-sm) 100% no-repeat scroll;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--fade-start),
+        black calc(100% - var(--fade-end)),
+        transparent
+      );
+    }
+
+    /* The links fade out at an edge only while there is more of the row past it. A row that does not scroll has no timeline, so no fade. */
+    @supports (animation-timeline: scroll()) {
+      .sections {
+        animation-name: row-edges;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self inline);
+      }
     }
 
     .sections a {
@@ -167,6 +179,34 @@ const { sections, heading } = Astro.props;
     li a {
       align-items: center;
       min-block-size: var(--igd-size-control-lg);
+    }
+  }
+
+  @property --fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes row-edges {
+    0% {
+      --fade-start: 0px;
+      --fade-end: var(--igd-space-2xl);
+    }
+    10%,
+    90% {
+      --fade-start: var(--igd-space-2xl);
+      --fade-end: var(--igd-space-2xl);
+    }
+    100% {
+      --fade-start: var(--igd-space-2xl);
+      --fade-end: 0px;
     }
   }
 </style>

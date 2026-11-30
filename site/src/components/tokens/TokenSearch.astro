@@ -1,0 +1,106 @@
+---
+// The search of every Tokens page: one field over every token. While it has text, the page shows only its results.
+import { TOKEN_FAMILY_PAGES } from "@/data/navigation.ts";
+import { lead, prose } from "@/lib/text.ts";
+import { SEARCH_ITEMS } from "@/lib/token-index.ts";
+---
+
+<div data-ig-scope class="token-search" data-token-search-root>
+  <label class="field">
+    <span class="sr">Search every token by name, value or use</span>
+    <input type="search" placeholder="Search every token, e.g. hover or card" autocomplete="off" spellcheck="false" data-token-search />
+  </label>
+  <p class="count" aria-live="polite" data-token-search-count>
+    {SEARCH_ITEMS.length} tokens in {TOKEN_FAMILY_PAGES.length} families.
+  </p>
+  <ul class="results" data-token-search-results>
+    {
+      SEARCH_ITEMS.map((r) => (
+        <li hidden data-search={`${r.label} ${r.value} ${r.usage} ${r.family}`.toLowerCase()} data-property={r.property}>
+          <a href={r.href}>
+            <code>{r.label}</code>
+          </a>
+          <span class="family">{r.family}</span>
+          <span class="usage" set:html={prose(lead(r.usage)[0])} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import "@/scripts/token-search.ts";
+</script>
+
+<style>
+  .token-search {
+    margin-block-end: var(--igd-space-stack-lg);
+  }
+
+  .field {
+    display: block;
+    max-inline-size: 32rem;
+  }
+
+  input {
+    inline-size: 100%;
+    min-block-size: var(--igd-size-control-lg);
+    padding-inline: var(--igd-space-inset-md);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-control);
+    border-radius: var(--igd-radius-action);
+    background: var(--igd-color-background-card);
+    color: var(--igd-color-foreground-default);
+    font: inherit;
+  }
+
+  .count {
+    margin-block: var(--igd-space-stack-xs) 0;
+    color: var(--igd-color-foreground-faint);
+    font-size: var(--igd-type-body-sm-font-size);
+  }
+
+  .results {
+    display: grid;
+    margin: var(--igd-space-stack-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .results li {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(6rem, 8rem) minmax(0, 1fr);
+    gap: var(--igd-space-gap-md);
+    padding-block: var(--igd-space-inset-xs);
+    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
+    font-size: var(--igd-type-body-sm-font-size);
+  }
+
+  .results li[hidden] {
+    display: none;
+  }
+
+  .results a {
+    overflow-wrap: anywhere;
+  }
+
+  .family,
+  .usage {
+    color: var(--igd-color-foreground-subtle);
+  }
+
+  /* While the search has text, the rest of the page steps aside for its results. */
+  :global(main[data-searching] > :not([data-token-search-root])) {
+    display: none;
+  }
+
+  /* breakpoint-md */
+  @media (max-width: 768px) {
+    .results li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .usage {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
