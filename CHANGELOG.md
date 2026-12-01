@@ -4,6 +4,12 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
+## 1.1.0
+
+- Framework pill colours. The framework picker reads `fw-<framework>-background` and `fw-<framework>-border` for Angular, React, Web Components, Blazor, Windows Forms and WPF (`angular`, `react`, `webcomponents`, `blazor`, `winforms`, `wpf`). The framework links row reads `fw-link-<framework>-background` for the first four, and `fw-link-border`. They are fixed hex values from the marketing site's design, not engine steps, so they match [www.infragistics.com](https://www.infragistics.com) exactly and a rebrand of ours never moves them. In the dark variant they read `ig-surface-raised` and `ig-gray-200`. Before, a framework pill used `color-background-card` and `color-border-default`.
+- A token's source can be `brand`: a fixed colour of another company's brand. The Tokens pages and `llms-full.txt` label it.
+- The migration map points the prototype `fw-*-bg` names at the new tokens.
+
 ## 1.0.1
 
 - Published from GitHub Actions through npm Trusted Publishing, with no npm token. The package contents are the same as 1.0.0.

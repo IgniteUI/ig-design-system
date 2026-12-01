@@ -44,8 +44,15 @@ const DARK_ROLE = /^ig-dark-surface-(sunken|raised|overlay|base)$/;
 // A shade, seed or surface role of the light palette, such as ig-primary-A100 or ig-surface-base.
 const LIGHT_STEP = /^ig-([a-z]+-(?:A?\d+|seed|base|sunken|raised|overlay))$/;
 
-/** The hex colour of an engine step, or null when `name` is not one. */
+// A fixed colour of another company's brand, such as #fdf2f8; it never follows our palette.
+const BRAND_HEX = /^#[0-9a-f]{6}$/;
+
+/** True for a fixed colour of another company's brand. */
+export const isBrandHex = (step: string) => BRAND_HEX.test(step);
+
+/** The hex colour of an engine step or a fixed brand colour, or null when `name` is neither. */
 export const engineHex = (name: string): string | null => {
+  if (BRAND_HEX.test(name)) return name;
   let m = name.match(DARK_STEP);
   if (m) return PALETTES.dark[`${m[1]}-${m[2]}`];
   m = name.match(DARK_ROLE);
@@ -72,12 +79,14 @@ export const hexOf = (
 
 /** True for a step of an accent palette or of the dark palette: the token that uses it carries the colour itself. */
 export const isUnpublishedStep = (step: string) =>
-  ACCENT_STEP.test(step) || DARK_STEP.test(step);
+  ACCENT_STEP.test(step) || DARK_STEP.test(step) || BRAND_HEX.test(step);
 
 /** The sentence a token note gets when its step is not published, or an empty string. */
 export const unpublishedStepNote = (step: string) => {
   if (ACCENT_STEP.test(step))
     return ` Engine step ${step.replace(ACCENT_STEP, "$2 of the $1 palette")}.`;
+  if (BRAND_HEX.test(step))
+    return " A fixed colour of another company's brand; it does not follow the palette.";
   if (DARK_STEP.test(step))
     return ` Engine step ${step.replace(DARK_STEP, "$2 of the dark palette's $1 ramp")}.`;
   return "";

@@ -62,9 +62,14 @@ describe("where a colour comes from", () => {
   it.each(all.filter((t) => !t.name.startsWith("ig-")).map((t) => [t.name, t]))(
     "%s names its source",
     (_, t) => {
-      expect(["step", "palette", "token", "opacity", "contrast"]).toContain(
-        t.source?.kind,
-      );
+      expect([
+        "step",
+        "palette",
+        "brand",
+        "token",
+        "opacity",
+        "contrast",
+      ]).toContain(t.source?.kind);
     },
   );
 });

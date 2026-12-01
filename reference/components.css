@@ -43,6 +43,12 @@
 [data-ig="framework-pill"] { display: inline-flex; align-items: center; gap: var(--igd-space-gap-xs); padding: var(--igd-space-inset-xs) var(--igd-space-inset-md); border-radius: var(--igd-radius-action); text-decoration: none; white-space: nowrap; transition: var(--igd-transition-default); border: var(--igd-border-width-default) solid var(--igd-color-border-default); background: var(--igd-color-background-card); color: var(--igd-color-foreground-control); font-weight: var(--igd-font-weight-medium); box-shadow: none; }
 [data-ig="framework-pill"][data-size="lg"] { padding: var(--igd-space-inset-sm) var(--igd-space-inset-xl); }
 [data-ig="framework-pill"]:hover { box-shadow: var(--igd-shadow-action-sm); }
+[data-ig="framework-pill"][data-fw="angular"] { background: var(--igd-fw-angular-background); border-color: var(--igd-fw-angular-border); }
+[data-ig="framework-pill"][data-fw="react"] { background: var(--igd-fw-react-background); border-color: var(--igd-fw-react-border); }
+[data-ig="framework-pill"][data-fw="webcomponents"] { background: var(--igd-fw-webcomponents-background); border-color: var(--igd-fw-webcomponents-border); }
+[data-ig="framework-pill"][data-fw="blazor"] { background: var(--igd-fw-blazor-background); border-color: var(--igd-fw-blazor-border); }
+[data-ig="framework-pill"][data-fw="winforms"] { background: var(--igd-fw-winforms-background); border-color: var(--igd-fw-winforms-border); }
+[data-ig="framework-pill"][data-fw="wpf"] { background: var(--igd-fw-wpf-background); border-color: var(--igd-fw-wpf-border); }
 
 /* CalloutStrip (release) */
 [data-ig="release-strip"] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; width: fit-content; max-width: var(--igd-callout-max-width); margin: 0 auto; box-sizing: border-box; gap: var(--igd-space-gap-xs) var(--igd-space-gap-md); padding: var(--igd-space-inset-sm) var(--igd-space-inset-xl); border-radius: var(--igd-radius-card-featured); color: var(--igd-color-foreground-default); text-decoration: none; background: var(--igd-color-background-tint); border: var(--igd-border-width-default) solid var(--igd-release-strip-border); box-shadow: var(--igd-callout-release-shadow); transition: box-shadow var(--igd-duration-fast) var(--igd-easing-default), background var(--igd-duration-fast) var(--igd-easing-default), border-color var(--igd-duration-fast) var(--igd-easing-default); }

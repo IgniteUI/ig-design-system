@@ -16,10 +16,11 @@ export const TOKEN_FAMILIES = [
 ] as const;
 export type TokenFamilyName = (typeof TOKEN_FAMILIES)[number];
 
-/** Where a colour comes from: a published engine step, a step of a palette the package does not publish, another token, another token at an opacity, or the engine's adaptive contrast on a fill. */
+/** Where a colour comes from: a published engine step, a step of a palette the package does not publish, a fixed colour of another company's brand, another token, another token at an opacity, or the engine's adaptive contrast on a fill. */
 export type Source =
   | { kind: "step"; step: string }
   | { kind: "palette"; palette: string; step: string }
+  | { kind: "brand"; hex: string }
   | { kind: "token"; token: string }
   | { kind: "opacity"; token: string; percent: number }
   | { kind: "contrast"; on: string };

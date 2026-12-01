@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { engineHex } from "./engine-colors.ts";
+import { engineHex, isBrandHex } from "./engine-colors.ts";
 import { ALIAS, ALPHA, CONTRAST_PAIRS, DARK_STEP } from "./spec.ts";
 
 // The family of an engine step: `primary` of `ig-primary-600`.
@@ -23,7 +23,8 @@ describe("DARK_STEP", () => {
 
   it("keeps each token in the family of its light alias", () => {
     const moved = Object.entries(DARK_STEP).filter(
-      ([name, step]) => family(step) !== family(ALIAS[name][0]),
+      ([name, step]) =>
+        !isBrandHex(ALIAS[name][0]) && family(step) !== family(ALIAS[name][0]),
     );
     expect(moved).toEqual([]);
   });
