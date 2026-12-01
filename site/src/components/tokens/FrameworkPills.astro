@@ -1,0 +1,82 @@
+---
+// Shows the framework pills of www.infragistics.com, with each framework's logo, on the fw-* tokens.
+import angular from "@/assets/frameworks/fw-angular.svg?url";
+import blazor from "@/assets/frameworks/fw-blazor.svg?url";
+import react from "@/assets/frameworks/fw-react.svg?url";
+import webcomponents from "@/assets/frameworks/fw-webcomponents.svg?url";
+import windows from "@/assets/frameworks/fw-windows.svg?url";
+
+const PICKER = [
+  { key: "angular", label: "Angular", logo: angular },
+  { key: "react", label: "React", logo: react },
+  { key: "webcomponents", label: "Web Components", logo: webcomponents },
+  { key: "blazor", label: "Blazor", logo: blazor },
+  { key: "winforms", label: "Windows Forms", logo: windows },
+  { key: "wpf", label: "WPF", logo: windows },
+];
+const LINKS = PICKER.slice(0, 4);
+---
+
+<div class="pills" data-ig-scope>
+  <p class="label">Framework picker: <code>fw-&lt;framework&gt;-background</code> and <code>-border</code></p>
+  <ul>
+    {
+      PICKER.map((f) => (
+        <li class="pill" style={`background: var(--igd-fw-${f.key}-background); border-color: var(--igd-fw-${f.key}-border)`}>
+          <img src={f.logo} alt="" />
+          {f.label}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="label">Framework links row: <code>fw-link-&lt;framework&gt;-background</code> and <code>fw-link-border</code></p>
+  <ul>
+    {
+      LINKS.map((f) => (
+        <li class="pill" style={`background: var(--igd-fw-link-${f.key}-background); border-color: var(--igd-fw-link-border)`}>
+          <img src={f.logo} alt="" />
+          {f.label}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .pills {
+    display: grid;
+    gap: var(--igd-space-gap-sm);
+    margin-block-end: var(--igd-space-stack-lg);
+  }
+
+  .label {
+    margin: 0;
+    color: var(--igd-color-foreground-subtle);
+    font-size: var(--igd-type-body-sm-font-size);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--igd-space-gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--igd-space-gap-xs);
+    padding: var(--igd-space-inset-xs) var(--igd-space-inset-md);
+    border: var(--igd-border-width-default) solid;
+    border-radius: var(--igd-radius-action);
+    color: var(--igd-color-foreground-control);
+    font-size: var(--igd-type-body-md-font-size);
+  }
+
+  img {
+    block-size: var(--igd-fw-logo-height);
+    inline-size: auto;
+  }
+</style>

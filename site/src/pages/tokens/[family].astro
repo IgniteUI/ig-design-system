@@ -12,6 +12,7 @@ import { TOKEN_FAMILY_PAGES, type TokenFamilyId } from "@/data/navigation.ts";
 import SectionsLayout from "@/layouts/SectionsLayout.astro";
 import { tokens } from "@/lib/design-system.ts";
 import { href } from "@/lib/paths.ts";
+import FrameworkPills from "@/components/tokens/FrameworkPills.astro";
 import { COLOUR_GROUPS, groupColours, isEngine, previewOf } from "@/lib/tokens.ts";
 
 export function getStaticPaths() {
@@ -137,6 +138,7 @@ const sections = SECTIONS[family];
         ))}
         <Section id="colour-component" title="Component colours" count={component.length}>
           <p class="lead">Each belongs to one part of the site. A page does not reuse it elsewhere.</p>
+          <FrameworkPills />
           <details class="group fold" data-filter-group>
             <summary>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" /></svg>
