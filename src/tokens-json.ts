@@ -2,6 +2,7 @@
 import { hexToRgb } from "./color.ts";
 import { DERIVED } from "./derived.ts";
 import {
+  isBrandHex,
   isUnpublishedStep,
   LIGHT_PALETTE,
   SEED_FAMILIES,
@@ -77,6 +78,7 @@ const FOLLOWS = new Map(DERIVED);
 export const sourceOf = (name: string, step: string): Source => {
   if (name === "color-foreground-on-action")
     return { kind: "contrast", on: "color-background-action" };
+  if (isBrandHex(step)) return { kind: "brand", hex: step };
   const accent = step.match(/^ig-(pink|cyan|sky|teal)-(\w+)$/);
   if (accent) return { kind: "palette", palette: accent[1], step: accent[2] };
   const dark = step.match(/^ig-dark-(gray|surface)-(\w+)$/);

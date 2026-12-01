@@ -267,7 +267,45 @@ export const ALIAS: Record<string, AliasEntry> = {
   "window-dot-red": ["ig-error-300", "BrowserFrame window dot."],
   "window-dot-amber": ["ig-warn-200", "BrowserFrame window dot."],
   "window-dot-green": ["ig-success-300", "BrowserFrame window dot."],
-  // framework pills
+  // framework pills: fixed colours of each framework's brand, so a rebrand of ours never moves them
+  "fw-angular-background": ["#fdf2f8", "Angular framework pill fill."],
+  "fw-angular-border": ["#f0d5e6", "Angular framework pill border."],
+  "fw-react-background": ["#eefbfe", "React framework pill fill."],
+  "fw-react-border": ["#cdeef4", "React framework pill border."],
+  "fw-webcomponents-background": [
+    "#eef5ff",
+    "Web Components framework pill fill.",
+  ],
+  "fw-webcomponents-border": [
+    "#cfe0f7",
+    "Web Components framework pill border.",
+  ],
+  "fw-blazor-background": ["#faf3ff", "Blazor framework pill fill."],
+  "fw-blazor-border": ["#e4d3f7", "Blazor framework pill border."],
+  "fw-winforms-background": ["#eef5ff", "Windows Forms framework pill fill."],
+  "fw-winforms-border": ["#cfe0f7", "Windows Forms framework pill border."],
+  "fw-wpf-background": ["#eef0fd", "WPF framework pill fill."],
+  "fw-wpf-border": ["#d3d6f7", "WPF framework pill border."],
+  "fw-link-angular-background": [
+    "#fff0fc",
+    "Angular fill in the framework links row.",
+  ],
+  "fw-link-react-background": [
+    "#e9faff",
+    "React fill in the framework links row.",
+  ],
+  "fw-link-webcomponents-background": [
+    "#eaf1d9",
+    "Web Components fill in the framework links row.",
+  ],
+  "fw-link-blazor-background": [
+    "#ede7f8",
+    "Blazor fill in the framework links row.",
+  ],
+  "fw-link-border": [
+    "#cbcbcb",
+    "Border of every pill in the framework links row.",
+  ],
   // icon tiles
   "tile-1": [
     "ig-info-seed",
@@ -306,6 +344,24 @@ export const ALIAS: Record<string, AliasEntry> = {
 // ---- dark variant: text token -> the engine step it reads under [data-theme="dark"] ---------------
 // Each is a lighter step of the family its alias in ALIAS names.
 export const DARK_STEP: Record<string, string> = {
+  // Framework pills turn neutral in the dark variant, where the light brand tints would carry light text.
+  "fw-angular-background": "ig-surface-raised",
+  "fw-angular-border": "ig-gray-200",
+  "fw-react-background": "ig-surface-raised",
+  "fw-react-border": "ig-gray-200",
+  "fw-webcomponents-background": "ig-surface-raised",
+  "fw-webcomponents-border": "ig-gray-200",
+  "fw-blazor-background": "ig-surface-raised",
+  "fw-blazor-border": "ig-gray-200",
+  "fw-winforms-background": "ig-surface-raised",
+  "fw-winforms-border": "ig-gray-200",
+  "fw-wpf-background": "ig-surface-raised",
+  "fw-wpf-border": "ig-gray-200",
+  "fw-link-angular-background": "ig-surface-raised",
+  "fw-link-react-background": "ig-surface-raised",
+  "fw-link-webcomponents-background": "ig-surface-raised",
+  "fw-link-blazor-background": "ig-surface-raised",
+  "fw-link-border": "ig-gray-200",
   "color-foreground-action": "ig-primary-200",
   "color-foreground-link": "ig-primary-200",
   "color-foreground-error": "ig-error-100",
@@ -1037,6 +1093,16 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ["color-foreground-info-inverse", "color-background-inverse"],
   ["color-foreground-warning", "color-background-page"],
   ["table-mark-yes-foreground", "table-mark-yes-background"],
+  ["color-foreground-control", "fw-angular-background"],
+  ["color-foreground-control", "fw-react-background"],
+  ["color-foreground-control", "fw-webcomponents-background"],
+  ["color-foreground-control", "fw-blazor-background"],
+  ["color-foreground-control", "fw-winforms-background"],
+  ["color-foreground-control", "fw-wpf-background"],
+  ["color-foreground-control", "fw-link-angular-background"],
+  ["color-foreground-control", "fw-link-react-background"],
+  ["color-foreground-control", "fw-link-webcomponents-background"],
+  ["color-foreground-control", "fw-link-blazor-background"],
   ["table-mark-partial-foreground", "table-mark-partial-background"],
   ["table-mark-no-foreground", "table-mark-no-background"],
   ["table-header-sub-foreground", "color-background-inverse"],

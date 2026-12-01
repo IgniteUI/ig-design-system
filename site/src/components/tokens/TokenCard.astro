@@ -58,6 +58,11 @@ const style = [`${property}: var(${custom})`, on && `background: var(${cssVar(on
             {source.palette} {source.step} <span class="hint">(not published)</span>
           </span>
         )}
+        {source.kind === "brand" && (
+          <span>
+            <code>{source.hex}</code> <span class="hint">(fixed, not from the palette)</span>
+          </span>
+        )}
         {source.kind === "token" && (
           <a href={tokenLink(source.token)}>
             <code>{source.token}</code>

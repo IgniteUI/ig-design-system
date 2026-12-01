@@ -309,6 +309,76 @@
    "ok": true
   },
   {
+   "fg": "color-foreground-control",
+   "bg": "fw-angular-background",
+   "ratio": 9.55,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-react-background",
+   "ratio": 9.87,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-webcomponents-background",
+   "ratio": 9.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-blazor-background",
+   "ratio": 9.6,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-winforms-background",
+   "ratio": 9.51,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-wpf-background",
+   "ratio": 9.2,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-angular-background",
+   "ratio": 9.5,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-react-background",
+   "ratio": 9.73,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-webcomponents-background",
+   "ratio": 8.98,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-blazor-background",
+   "ratio": 8.64,
+   "min": 4.5,
+   "ok": true
+  },
+  {
    "fg": "table-mark-partial-foreground",
    "bg": "table-mark-partial-background",
    "ratio": 8.4,
@@ -769,6 +839,76 @@
    "fg": "table-mark-yes-foreground",
    "bg": "table-mark-yes-background",
    "ratio": 5.07,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-angular-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-react-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-webcomponents-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-blazor-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-winforms-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-wpf-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-angular-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-react-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-webcomponents-background",
+   "ratio": 13.89,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-control",
+   "bg": "fw-link-blazor-background",
+   "ratio": 13.89,
    "min": 4.5,
    "ok": true
   },

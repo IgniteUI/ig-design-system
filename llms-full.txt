@@ -25,7 +25,7 @@
 - `--igd-color-foreground-heading`: `{ig-gray-900}`. Headings, h1 to h6. Contrast 17.79:1 on `color-background-page`. From the engine step `ig-gray-900`.
 - `--igd-color-foreground-default`: `{ig-gray-800}`. Body text: the default colour of the page's text, and the labels of secondary buttons. Contrast 13.8:1 on `color-background-page`. From the engine step `ig-gray-800`.
 - `--igd-color-foreground-subtle`: `{ig-gray-600}`. Supporting text: the paragraph under a heading, the text of the utility bar, nav triggers at rest. Contrast 7.53:1 on `color-background-page`, 7.03:1 on `color-background-subtle`. From the engine step `ig-gray-600`.
-- `--igd-color-foreground-control`: `{ig-gray-700}`. Text in controls: the nav, buttons, list rows, chips. Contrast 10.43:1 on `color-background-page`, 9.74:1 on `color-background-subtle`. From the engine step `ig-gray-700`.
+- `--igd-color-foreground-control`: `{ig-gray-700}`. Text in controls: the nav, buttons, list rows, chips. Contrast 10.43:1 on `color-background-page`, 9.55:1 on `fw-angular-background`, 9.87:1 on `fw-react-background`, 9.51:1 on `fw-webcomponents-background`, 9.6:1 on `fw-blazor-background`, 9.51:1 on `fw-winforms-background`, 9.2:1 on `fw-wpf-background`, 9.5:1 on `fw-link-angular-background`, 9.73:1 on `fw-link-react-background`, 8.98:1 on `fw-link-webcomponents-background`, 8.64:1 on `fw-link-blazor-background`, 9.74:1 on `color-background-subtle`. From the engine step `ig-gray-700`.
 - `--igd-color-foreground-faint`: `{ig-gray-500}`. Captions and small labels: card descriptions, counts. No body text is lighter than this. Contrast 4.94:1 on `color-background-page`, 4.62:1 on `color-background-subtle`, 4.94:1 on `color-background-card`, 4.55:1 on `color-background-tint`. From the engine step `ig-gray-500`.
 - `--igd-color-foreground-inverse`: `#fbfbfb`. Text and icons on a dark area. Contrast 17.25:1 on `color-background-inverse`. From step 900 of the engine's dark gray palette, which the package does not publish.
 - `--igd-color-foreground-inverse-faint`: `#9da5af`. Captions and small labels on a dark area. Contrast 7.17:1 on `color-background-inverse`. From step 400 of the engine's dark gray palette, which the package does not publish. Follows `color-foreground-inverse` in the browser.
@@ -75,6 +75,23 @@
 - `--igd-window-dot-red`: `{ig-error-300}`. BrowserFrame window dot. From the engine step `ig-error-300`.
 - `--igd-window-dot-amber`: `{ig-warn-200}`. BrowserFrame window dot. From the engine step `ig-warn-200`.
 - `--igd-window-dot-green`: `{ig-success-300}`. BrowserFrame window dot. From the engine step `ig-success-300`.
+- `--igd-fw-angular-background`: `#fdf2f8`. Angular framework pill fill. From #fdf2f8, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-angular-border`: `#f0d5e6`. Angular framework pill border. From #f0d5e6, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-react-background`: `#eefbfe`. React framework pill fill. From #eefbfe, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-react-border`: `#cdeef4`. React framework pill border. From #cdeef4, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-webcomponents-background`: `#eef5ff`. Web Components framework pill fill. From #eef5ff, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-webcomponents-border`: `#cfe0f7`. Web Components framework pill border. From #cfe0f7, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-blazor-background`: `#faf3ff`. Blazor framework pill fill. From #faf3ff, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-blazor-border`: `#e4d3f7`. Blazor framework pill border. From #e4d3f7, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-winforms-background`: `#eef5ff`. Windows Forms framework pill fill. From #eef5ff, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-winforms-border`: `#cfe0f7`. Windows Forms framework pill border. From #cfe0f7, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-wpf-background`: `#eef0fd`. WPF framework pill fill. From #eef0fd, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-wpf-border`: `#d3d6f7`. WPF framework pill border. From #d3d6f7, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-link-angular-background`: `#fff0fc`. Angular fill in the framework links row. From #fff0fc, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-link-react-background`: `#e9faff`. React fill in the framework links row. From #e9faff, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-link-webcomponents-background`: `#eaf1d9`. Web Components fill in the framework links row. From #eaf1d9, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-link-blazor-background`: `#ede7f8`. Blazor fill in the framework links row. From #ede7f8, a fixed colour of another company's brand that does not follow the palette.
+- `--igd-fw-link-border`: `#cbcbcb`. Border of every pill in the framework links row. From #cbcbcb, a fixed colour of another company's brand that does not follow the palette.
 - `--igd-tile-1`: `{ig-info-seed}`. Icon tile fill 1 of 8; a grid of icon tiles takes the fills in order. Now: CLI MCP on the AI toolchain row. Flat, never a gradient; white glyph. From the engine step `ig-info-seed`.
 - `--igd-tile-2`: `{ig-secondary-seed}`. Icon tile fill 2 of 8; a grid of icon tiles takes the fills in order. Now: Agent Skills on the AI toolchain row. From the engine step `ig-secondary-seed`.
 - `--igd-tile-3`: `#e23b8f`. Icon tile fill 3 of 8; a grid of icon tiles takes the fills in order. Now: Theming MCP on the AI toolchain row. From step 400 of the engine's pink palette, which the package does not publish.

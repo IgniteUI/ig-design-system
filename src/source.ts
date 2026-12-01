@@ -5,6 +5,7 @@ import type { Source } from "./types.ts";
 export const SOURCE_LABEL: Record<Source["kind"], string> = {
   step: "Engine step",
   palette: "Engine palette",
+  brand: "Brand colour",
   token: "Same as",
   opacity: "Derived",
   contrast: "Adaptive contrast",
@@ -17,6 +18,8 @@ export const sourceText = (source: Source): string => {
       return `the engine step \`${source.step}\``;
     case "palette":
       return `step ${source.step} of the engine's ${source.palette} palette, which the package does not publish`;
+    case "brand":
+      return `${source.hex}, a fixed colour of another company's brand that does not follow the palette`;
     case "token":
       return `the value of \`${source.token}\``;
     case "opacity":
