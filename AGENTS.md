@@ -12,6 +12,7 @@ npm run test:unit                 # Vitest only: src/*.test.ts and checks/*.test
 npm run lint                      # Biome: format and lint rules, writes nothing
 npm run format                    # Biome: writes the format and the safe fixes
 npm run palettes                  # only after a seed or a scale changes
+npm run check:site                # the site command on site/src and docs/examples, under a second
 ```
 
 Node 22.18 or newer runs the `.ts` files directly. Do not add `tsx`: it rewrites the functions passed to Playwright's `page.evaluate` and the gates crash with `__name is not defined`.
@@ -19,6 +20,8 @@ Node 22.18 or newer runs the `.ts` files directly. Do not add `tsx`: it rewrites
 `dist/`, `reports/`, `docs/MIGRATION.md`, `llms.txt`, `llms-full.txt` and `src/palettes.json` are generated and committed. `docs/ADOPTING.md` is written by hand. Change `src/`, rebuild, commit the result. CI fails when a generated file differs from a fresh build.
 
 Run one check after `npm run build`: `node checks/gates-themes.ts`, `node checks/resolve.ts`, or any other file under `checks/`.
+
+Write a token name in site code or an example only after looking it up in `llms-full.txt` or `dist/tokens.json`. Do not build one from the pattern of other names: `--igd-radius-sm` reads like a token and is not one. Run `npm run check:site` after each change under `site/src/` or `docs/examples/` and fix what it reports before going on. Claude Code runs it after every edit through the hook in `.claude/settings.json`; CI runs the same check in the site's `npm run verify` and in `npm run check`.
 
 Add a token: add it to `src/spec.ts`, add its pairings to `CONTRAST_PAIRS` there when it is a text or outline colour and its dark-theme step to `DARK_STEP` when it is text in a brand or status colour, run `npm test`, and commit the source with the generated files.
 
