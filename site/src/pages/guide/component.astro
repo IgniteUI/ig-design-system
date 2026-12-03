@@ -1,64 +1,278 @@
 ---
-// A page of the Guide: the four steps of a component on the design system, and the example card of the package.
+// A page of the Guide: the example sign-up form of the package, built step by step, with every state it can be in.
+import Stage from "@/components/guide/Stage.astro";
 import Steps from "@/components/guide/Steps.astro";
 import Section from "@/components/layout/Section.astro";
 import CodeBlock from "@/components/ui/CodeBlock.astro";
 import SectionsLayout from "@/layouts/SectionsLayout.astro";
-import { CARD_CSS, CARD_HTML } from "@/lib/design-system.ts";
+import {
+  CHECKS,
+  checkCommand,
+  FORM_CSS,
+  FORM_HTML,
+  FORM_SECTIONS,
+  packageName,
+  STYLESHEETS,
+  themeDeclaration,
+} from "@/lib/design-system.ts";
+import { cssSection, elementById } from "@/lib/example.ts";
 import { href } from "@/lib/paths.ts";
 
 const sections = {
-  steps: { id: "steps", title: "The four steps" },
-  card: { id: "card", title: "The example card" },
+  build: { id: "what-you-build", title: "What you will build" },
+  before: { id: "before", title: "Before you start" },
+  steps: { id: "steps", title: "Build it step by step" },
+  states: { id: "states", title: "Every state" },
+  check: { id: "check", title: "Check your work" },
 };
+
+const part = (title: (typeof FORM_SECTIONS)[number]) => cssSection(FORM_CSS, title, FORM_SECTIONS);
+const form = (id: string) => elementById(FORM_HTML, "form", id);
+/** The default form with its ids renamed, so the page can show it more than once. */
+const copyOf = (prefix: string) =>
+  form("default")
+    .replace(/^<!--[^\n]*-->\n/, "")
+    .replaceAll('"default', `"${prefix}`);
+const DIAL_CSS = `.sidebar {
+  --ig-size: 1;          /* Small */
+  --ig-radius-factor: 0; /* Square */
+}`;
+const FORMULA_CSS = `/* dist/theme.css, one of its tokens */
+:root, [data-ig-scope] {
+  ${themeDeclaration("radius-action")}
+}`;
+const required = STYLESHEETS.filter((s) => !s.optional).map((s) => s.file);
+const listOf = (items: string[]) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
 ---
 
 <SectionsLayout title="Build a component" sections={Object.values(sections)} menu="guide">
   <h1>Build a component</h1>
-  <p class="intro">The same four steps in plain HTML, Astro, React, Angular or a web component.</p>
+  <p class="intro">
+    Build a sign-up form one step at a time: an email field and a button, with every state they can be in. The
+    steps are the same in plain HTML, Astro, React, Angular or a web component.
+  </p>
+
+  <style is:inline set:html={FORM_CSS}></style>
+
+  <Section {...sections.build}>
+    <p class="lead">
+      The finished form. Try it: point at Subscribe, press Tab, or type an address with no @ and click outside the
+      field.
+    </p>
+    <Stage label="Try it">
+      <Fragment set:html={form("default")} />
+    </Stage>
+  </Section>
+
+  <Section {...sections.before}>
+    <p class="lead">
+      Load {listOf(required.map((f) => `${f}`))} on the page, in that order. <a href={href("guide/")}>Set up a site</a>{" "}
+      shows how.
+    </p>
+  </Section>
 
   <Section {...sections.steps}>
     <Steps>
       <li>
-        <strong>Mark the root.</strong> Put <code>data-ig-scope</code> on the outermost element of the component.
-        A dial set anywhere above it then reaches it.
+        <strong>Write the markup.</strong> A label, the field, a line of help and the button, in the order a screen
+        reader reads them, inside one layout element. Give each
+        piece of text a type class: <code>igd-type-label-md</code> on the label and the button,{" "}
+        <code>igd-type-body-md</code> in the field, <code>igd-type-body-sm</code> on the help line.{" "}
+        <code>aria-describedby</code> ties the help line to the field, so a screen reader reads them together.
+        <CodeBlock code={form("default")} lang="html" label="the form's markup" />
       </li>
       <li>
-        <strong>Colour by job.</strong> Text reads a <code>color-text-*</code> token, a background a <code
-          >color-surface-*</code
-        > token, a line a <code>color-border-*</code> token.
+        <strong>Mark the root with <code>data-ig-scope</code>, so dials reach it.</strong>
+        <p class="detail">
+          <strong>Why.</strong> A dial is one setting that changes a whole region: Size, Spacing, Roundness or
+          Shadow. A page sets it on any element, such as a sidebar, and the components inside get smaller, tighter
+          or squarer with no change to their own CSS. A component follows a dial only when its outermost element
+          carries <code>data-ig-scope</code>. Without it, the dial is ignored.
+        </p>
+        <CodeBlock code={DIAL_CSS} lang="css" label="a sidebar that sets two dials" />
+        <p class="detail">
+          <strong>How it works.</strong> A token that follows a dial is a formula that reads the dial.{" "}
+          <code>theme.css</code> writes each formula on the page root and on every element with{" "}
+          <code>data-ig-scope</code>:
+        </p>
+        <CodeBlock code={FORMULA_CSS} lang="css" label="a token that reads the Roundness dial" />
+        <ol class="how">
+          <li>The browser works out a formula on the element where it is written, then passes the result down.</li>
+          <li>
+            Without the attribute, the form inherits the result worked out on the page root. The root never sees
+            the sidebar's dial, so the form keeps its default look: 40px tall, with round ends.
+          </li>
+          <li>
+            With the attribute, the formula is written again on the form itself. It is worked out there, and reads
+            the dial from the sidebar around it: the form becomes 30px tall, with 4px corners.
+          </li>
+        </ol>
+        <p class="detail">
+          One attribute on the outermost element is enough: everything inside the form inherits the values worked
+          out on it. <a href={href("concepts/#themes")}>Variants and dials</a> lets you turn each dial and see the
+          result.
+        </p>
       </li>
       <li>
-        <strong>Space by role.</strong> Padding is <code>space-inset-*</code>, a vertical margin <code
-          >space-stack-*</code
-        >, a gap or an inline margin <code>space-gap-*</code>.
+        <strong>Lay it out.</strong> The layout element is a grid of three rows: the label, the field with the
+        button, and the help line. Space comes from roles, not from fixed steps: the rows are{" "}
+        <code>space-gap-xs</code> apart, the field and the button <code>space-gap-sm</code>. The grid follows the
+        width of the form, not of the screen: when the form is narrower than 24rem, the grid becomes one column and
+        the button moves under the help line.
+        <div class="layout" inert>
+          <Stage label="Wide: three rows">
+            <div class="layout-fill layout-wide"><Fragment set:html={copyOf("layout")} /></div>
+            <ul class="legend">
+              <li><span class="swatch swatch--rows"></span><code>space-gap-xs</code> between the rows</li>
+              <li><span class="swatch swatch--row"></span><code>space-gap-sm</code> between the field and the button</li>
+            </ul>
+          </Stage>
+          <Stage label="Narrow: the button moves under the help line">
+            <div class="layout-fill layout-narrow"><Fragment set:html={copyOf("narrow")} /></div>
+          </Stage>
+        </div>
+        <CodeBlock code={part("Layout")} lang="css" label="the layout" />
       </li>
       <li>
-        <strong>Set text with a class.</strong>{" "}
-        <code>igd-type-title-sm</code> on a card title, <code>igd-type-body-md</code> on its text.
+        <strong>Style the field.</strong> Pick each token by its job. The border is{" "}
+        <code>color-border-control</code>, the border made for form controls. The height is{" "}
+        <code>size-control-md</code>, the same as the button's, and the ends are <code>radius-action</code>, round
+        like the button.
+        <CodeBlock code={part("The field")} lang="css" label="the field" />
+      </li>
+      <li>
+        <strong>Style the button.</strong> The fill is <code>color-background-action</code>, and its label is{" "}
+        <code>color-foreground-on-action</code>, the colour that reads on that fill.
+        <CodeBlock code={part("The button")} lang="css" label="the button" />
+      </li>
+      <li>
+        <strong>Add the states.</strong> Each state changes one thing, and each change is a token.{" "}
+        <a href={`#${sections.states.id}`}>Every state</a> shows the invalid and the disabled form.
+        <CodeBlock code={part("States")} lang="css" label="the states" />
       </li>
     </Steps>
   </Section>
 
-  <Section {...sections.card}>
+  <Section {...sections.states}>
     <p class="lead">
-      The package ships a card written to these steps: <code>docs/examples/card.html</code> and its stylesheet{" "}
-      <code>docs/examples/card.css</code>. Its second card sits in a section that sets two dials.
+      The two states a page sets on the form itself. Hover and focus need no markup: point at Subscribe or press Tab
+      in the form at the top.
     </p>
-    <iframe class="live" src={href("docs/examples/card.html")} title="The example card of the package" loading="lazy"
-    ></iframe>
-    <CodeBlock code={CARD_CSS} lang="css" label="the card's stylesheet" />
-    <CodeBlock code={CARD_HTML} lang="html" label="the example page" />
+    <div class="states">
+      <Stage label="Invalid">
+        <Fragment set:html={form("invalid")} />
+      </Stage>
+      <Stage label="Disabled">
+        <Fragment set:html={form("disabled")} />
+      </Stage>
+    </div>
   </Section>
+
+  <Section {...sections.check}>
+    <p class="lead">
+      Run the check on your source. It reports {listOf(CHECKS.filter((c) => !c.strict).map((c) => c.reports))}.{" "}
+      <a href={href("guide/rules/")}>Rules</a> lists what it reports and what it does not.
+    </p>
+    <CodeBlock code={checkCommand(packageName)} lang="sh" label="the check command" />
+  </Section>
+
 </SectionsLayout>
 
 <style>
-  .live {
-    display: block;
+  .detail {
+    margin-block: var(--igd-space-stack-sm) 0;
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--igd-space-gap-md);
+    margin-block-start: var(--igd-space-stack-sm);
+  }
+
+  /* Outlines each part of the form. */
+  .layout :global(.signup__layout > *) {
+    outline: var(--igd-border-width-default) dashed var(--igd-color-border-control);
+  }
+
+  .layout-fill {
     inline-size: 100%;
-    block-size: 26rem;
-    margin-block-end: var(--igd-space-stack-md);
-    border: var(--igd-border-width-default) dashed var(--igd-color-border-default);
-    border-radius: var(--igd-radius-card);
+  }
+
+  /* Fills the gaps: the layout element shows through them. */
+  .layout-fill :global(.signup__layout) {
+    background: var(--igd-color-border-action);
+  }
+
+  .layout-fill :global(:is(.signup__label, .signup__help)) {
+    background: var(--igd-color-background-subtle);
+  }
+
+  /* Fills the gap between the field and the button, anchored to both. */
+  .layout-wide :global(.signup__layout) {
+    position: relative;
+  }
+
+  .layout-wide :global(.signup__input) {
+    anchor-name: --layout-field;
+  }
+
+  .layout-wide :global(.signup__button) {
+    anchor-name: --layout-button;
+  }
+
+  .layout-wide :global(.signup__layout)::after {
+    content: "";
+    position: absolute;
+    inset-block: anchor(--layout-field top) anchor(--layout-field bottom);
+    inset-inline: anchor(--layout-field right) anchor(--layout-button left);
+    background: var(--igd-color-border-control);
+  }
+
+  .layout-narrow :global(.signup) {
+    max-inline-size: 18rem;
+  }
+
+  .legend {
+    display: grid;
+    gap: var(--igd-space-gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--igd-space-gap-xs);
+  }
+
+  .swatch {
+    inline-size: var(--igd-space-md);
+    aspect-ratio: 1;
+    border-radius: var(--igd-radius-control);
+  }
+
+  .swatch--rows {
+    background: var(--igd-color-border-action);
+  }
+
+  .swatch--row {
+    background: var(--igd-color-border-control);
+  }
+
+  .how {
+    display: grid;
+    gap: var(--igd-space-gap-xs);
+    margin-block: var(--igd-space-stack-sm) 0;
+    padding-inline-start: var(--igd-space-inset-lg);
+  }
+
+  .states {
+    display: grid;
+    max-inline-size: var(--igd-container-prose-max-width);
+    gap: var(--igd-space-gap-md);
+    margin-block-start: var(--igd-space-stack-md);
   }
 </style>

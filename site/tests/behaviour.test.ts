@@ -1,6 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ROUTES, source } from "./built.ts";
+import { GUIDE_ROUTES, ROUTES, source } from "./built.ts";
 import { serve } from "./server.ts";
 
 let browser: Browser;
@@ -239,6 +239,61 @@ describe("Tab through the sticky bars", () => {
   );
 });
 
+describe("the family picker of the Engine page", () => {
+  /** The families the page shows, by name. */
+  const shown = (page: Page) =>
+    page.$$eval("[data-family]", (rows) =>
+      rows
+        .filter(
+          (r) =>
+            getComputedStyle(r).display !== "none" &&
+            !(r as HTMLElement).hidden,
+        )
+        .map((r) => (r as HTMLElement).dataset.family),
+    );
+
+  it("shows the first family, and another when it is picked", async () => {
+    const { page, problems } = await open("engine/");
+    expect(await shown(page)).toEqual(["primary"]);
+    await page.selectOption("#family", "gray");
+    expect(await shown(page)).toEqual(["gray"]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  it("shows every family that matches while the filter is on, and hides the picker", async () => {
+    const { page } = await open("engine/");
+    await page.fill("[data-filter]", "500");
+    expect((await shown(page)).length).toBeGreaterThan(1);
+    expect(await page.isVisible("[data-family-picker]")).toBe(false);
+    await page.fill("[data-filter]", "");
+    expect(await shown(page)).toEqual(["primary"]);
+    await page.close();
+  });
+
+  it("keeps a filter from the address", async () => {
+    const { page } = await open("engine/?q=gray-500");
+    expect(await shown(page)).toEqual(["gray"]);
+    await page.close();
+  });
+
+  it("opens the family of a step the address points at", async () => {
+    const { page } = await open("engine/#ig-error-600");
+    expect(await shown(page)).toEqual(["error"]);
+    expect(await page.inputValue("#family")).toBe("error");
+    await page.close();
+  });
+
+  it("shows the seed beside the family's name, with its value", async () => {
+    const { page } = await open("engine/");
+    const seed = page.locator(
+      '[data-family="primary"] .head [data-token="ig-primary-seed"]',
+    );
+    await expect(seed.textContent()).resolves.toMatch(/Seed\s*#[0-9a-f]{6}/);
+    await page.close();
+  });
+});
+
 describe("the landing page", () => {
   it("opens a part of the site from a card, and the logo in the top bar leads back", async () => {
     const { page } = await open("");
@@ -395,21 +450,15 @@ describe("the type set button", () => {
 });
 
 describe("Concepts", () => {
-  it("takes its cards' rules from the stylesheet Build a component prints", async () => {
+  it("takes its cards' rules from the example stylesheet of the package", async () => {
     const { page } = await open("concepts/");
     const rule = await page.evaluate(() =>
       [...document.querySelectorAll("style")]
         .map((style) => style.textContent ?? "")
         .find((css) => css.includes(".card:hover {")),
     );
-    await page.goto(`${site.origin}/guide/component/`);
-    const printed = await page.evaluate(() =>
-      [...document.querySelectorAll("pre code")]
-        .map((code) => code.textContent ?? "")
-        .find((code) => code.includes(".card:hover {")),
-    );
     expect(rule).toBeDefined();
-    expect(printed?.trim()).toBe(rule?.trim());
+    expect(rule?.trim()).toBe(source("docs/examples/card.css").trim());
     await page.close();
   });
 });
@@ -1633,7 +1682,7 @@ describe("a page of the Guide on a narrow screen", () => {
   it("lists the pages of the Guide above its text and marks itself", async () => {
     const { page } = await open("adopting/", 390);
     const links = page.locator("nav.side-nav a");
-    expect(await links.count()).toBe(7);
+    expect(await links.count()).toBe(GUIDE_ROUTES.length);
     expect(await links.first().isVisible()).toBe(true);
     expect(
       await page.locator('nav.side-nav a[aria-current="page"]').textContent(),

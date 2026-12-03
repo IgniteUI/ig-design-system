@@ -49,7 +49,12 @@ export const GUIDE_PAGES: readonly {
   {
     path: "guide/component/",
     title: "Build a component",
-    summary: "The four steps, and a card written to the rules.",
+    summary: "A sign-up form built step by step, with its states.",
+  },
+  {
+    path: "guide/package/",
+    title: "What's in the package",
+    summary: "Every file the package ships, what it is for and who reads it.",
   },
   {
     path: "guide/rules/",

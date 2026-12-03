@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { TOKEN_FAMILIES } from "../../src/types.ts";
 import { COBRAND_RULES, NAME_RULES, SOON } from "../src/data/brand.ts";
-import { isEngine, readersOf } from "../src/lib/tokens.ts";
+import { isEngine, jobsOf, readersOf } from "../src/lib/tokens.ts";
 import {
   DIST,
   GUIDE_ROUTES,
@@ -15,6 +15,58 @@ import {
 
 const tokens = JSON.parse(source("dist/tokens.json"));
 const pkg = JSON.parse(source("package.json"));
+
+const stylesheets = ["tokens.css", "theme.css", "base.css"]
+  .map((f) => source(`dist/${f}`))
+  .join("\n");
+const tokenNames = new Set<string>();
+const collect = (o: unknown): void => {
+  if (Array.isArray(o)) {
+    o.forEach(collect);
+    return;
+  }
+  if (o && typeof o === "object") {
+    const { name } = o as { name?: unknown };
+    if (typeof name === "string") tokenNames.add(name);
+    Object.values(o).forEach(collect);
+  }
+};
+collect(tokens);
+const properties = new Set([
+  ...[...stylesheets.matchAll(/(--igd?-[\w-]+)\s*:/g)].map((m) => m[1]),
+  ...[...stylesheets.matchAll(/var\((--ig-[\w-]+)/g)].map((m) => m[1]),
+]);
+const typeClasses = new Set(
+  [...stylesheets.matchAll(/\.(igd-type-[\w-]+)/g)].map((m) => m[1]),
+);
+const families = new Set([...tokenNames].map((n) => n.split("-")[0]));
+const exists = (name: string, all: Iterable<string>) =>
+  name.endsWith("*")
+    ? [...all].some((n) => n.startsWith(name.slice(0, -1)))
+    : new Set(all).has(name);
+
+/** The names a page shows in code that the package does not declare: custom properties, and an inline code that is a whole token name, family or type class. */
+const unknownNames = (html: string) => {
+  const codes = [...html.matchAll(/<code[^>]*>(.*?)<\/code>/gs)].map((m) =>
+    m[1].replace(/<[^>]+>/g, "").trim(),
+  );
+  const unknown = new Set<string>();
+  for (const code of codes) {
+    for (const [p] of code.matchAll(/--igd?-[\w-]+\*?/g))
+      if (!p.endsWith("-") && !exists(p, properties)) unknown.add(p);
+    if (/^igd-type-[\w-]+\*?$/.test(code)) {
+      if (!exists(code, typeClasses)) unknown.add(code);
+    } else if (
+      code !== pkg.name &&
+      /^[a-z]+(-[a-z0-9]+)+(-\*)?$/.test(code) &&
+      families.has(code.split("-")[0]) &&
+      !exists(code, tokenNames) &&
+      !exists(`--igd-${code}`, properties)
+    )
+      unknown.add(code);
+  }
+  return [...unknown];
+};
 
 describe("every page", () => {
   it.each(ROUTES)(
@@ -106,6 +158,14 @@ describe("every page", () => {
     },
   );
 
+  // The Migration guide and the Changelog name old tokens on purpose.
+  it.each(ROUTES.filter((r) => r !== "migration/" && r !== "changelog/"))(
+    "/%s names only tokens and type classes the package declares",
+    (route) => {
+      expect(unknownNames(page(route))).toEqual([]);
+    },
+  );
+
   it.each(ROUTES)(
     "/%s starts with a link that skips to the content",
     (route) => {
@@ -184,14 +244,17 @@ describe("the Engine page", () => {
     expect(html.match(/data-copy="--ig-gray-\d+"/g)).toHaveLength(10);
   });
 
-  it("lists under a palette step the tokens that read it, each linked to its filter on the Tokens page", () => {
+  it("lists in a family's table the tokens that read a step, each linked to its filter on the Tokens page", () => {
+    const family =
+      html.match(/<li[^>]*data-family="gray"[^>]*>.*?<\/table>/s)?.[0] ?? "";
     const row =
-      html.match(
-        /<li[^>]*data-filter-group[^>]*>\s*<span class="family"[^>]*><span[^>]*>--ig-<\/span>gray.*?<\/dl>/s,
-      )?.[0] ?? "";
+      family
+        .match(/<tr[^>]*>\s*<th scope="row".*?<\/tr>/gs)
+        ?.find((r) => />\s*500\s*</.test(r)) ?? "";
     expect(row).toMatch(
-      /<dt[^>]*>500<\/dt>\s*<dd[^>]*>.*?<a href="\/tokens\/\?q=color-foreground-faint"[^>]*>.*?<code[^>]*>--igd-color-foreground-faint<\/code>\s*<\/a>/s,
+      /<a href="\/tokens\/\?q=color-foreground-faint"[^>]*>.*?<code[^>]*>--igd-color-foreground-faint<\/code>\s*<\/a>/s,
     );
+    expect(row).toMatch(/<td[^>]*>Line, Text<\/td>/);
   });
 
   it("shows each token that reads a step with a swatch in its own colour", () => {
@@ -200,22 +263,23 @@ describe("the Engine page", () => {
     );
   });
 
-  it("says how many steps are read with a space between the numbers and the words", () => {
-    expect(html).toMatch(/\d+ of the \d+ steps are read\./);
+  it("says how many steps have a job, with a space between the numbers and the words", () => {
+    expect(html).toMatch(/\d+ of the \d+ steps have a job\./);
   });
 
-  it("counts the readers of a step in its label, and says when no token reads it", () => {
+  it("names a step's value and the jobs of its readers in its label, and says when no token reads it", () => {
     const readers = readersOf(TOKEN_FAMILIES.flatMap((f) => tokens[f].tokens));
     const n = readers["ig-gray-500"].length;
+    const jobs = jobsOf(readers["ig-gray-500"]).join(", ").toLowerCase();
     expect(html).toContain(
-      `aria-label="Copy var(--ig-gray-500). Read by ${n} ${n === 1 ? "token" : "tokens"}."`,
+      `aria-label="Copy --ig-gray-500. Read by ${n} ${n === 1 ? "token" : "tokens"}: ${jobs}."`,
     );
     const unread = tokens.color.tokens.find(
       (t: { name: string }) =>
         /^ig-[a-z]+-\d+$/.test(t.name) && !readers[t.name],
     );
     expect(html).toContain(
-      `aria-label="Copy var(--${unread.name}). No token reads it."`,
+      `aria-label="Copy --${unread.name}. No token reads it."`,
     );
   });
 
@@ -608,10 +672,12 @@ describe("the pages of the Guide", () => {
     );
   });
 
-  it("shows the example card of the package live on Build a component", () => {
-    expect(page("guide/component/")).toMatch(
-      /<iframe[^>]*src="\/docs\/examples\/card\.html"/,
-    );
+  it("shows the example sign-up form of the package live on Build a component", () => {
+    const form = source("docs/examples/signup-form.html").match(
+      /<form[^>]*id="default"[^>]*>/,
+    )?.[0];
+    expect(form).toBeDefined();
+    expect(page("guide/component/")).toContain(form);
   });
 
   it("opens the migration guide with the move from the prototype as its first version", () => {

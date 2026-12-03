@@ -1,0 +1,138 @@
+---
+// A page of the Guide: every file the package ships, its import paths, the DTCG file and the check command.
+import Section from "@/components/layout/Section.astro";
+import CodeBlock from "@/components/ui/CodeBlock.astro";
+import ScrollTable from "@/components/ui/ScrollTable.astro";
+import SectionsLayout from "@/layouts/SectionsLayout.astro";
+import { checkCommand, DTCG, EXPORTS, packageName, README } from "@/lib/design-system.ts";
+import { fileTable, inlineCode } from "@/lib/package.ts";
+import { href } from "@/lib/paths.ts";
+
+const sections = {
+  imports: { id: "imports", title: "Import paths" },
+  files: { id: "files", title: "Every file" },
+  dtcg: { id: "dtcg", title: "The DTCG file" },
+  check: { id: "check", title: "The check command" },
+};
+const files = fileTable(README);
+/** A file name that may break after a slash or a dot, so a long one wraps on a narrow screen. */
+const breakable = (name: string) => name.replace(/([/.])/g, "$1<wbr>");
+const dtcgImport = EXPORTS.find((e) => e.file === "dist/infragistics.tokens.json");
+if (!dtcgImport)
+  throw new Error(
+    "package.json exports no path for dist/infragistics.tokens.json. The DTCG section names it; add the export or change site/src/pages/guide/package.astro.",
+  );
+---
+
+<SectionsLayout title="What's in the package" sections={Object.values(sections)} menu="guide">
+  <h1>What's in the package</h1>
+  <p class="intro">
+    Everything <code>npm install {packageName}</code> adds to a site, what each file is for and who reads it. The
+    package is stylesheets and data: no framework code and no dependencies.
+  </p>
+
+  <Section {...sections.imports}>
+    <p class="lead">A site imports a file by these names, so it never writes a path inside the package.</p>
+    <ScrollTable label="The import paths of the package" head={["Import", "File"]}>
+      {
+        EXPORTS.map((e) => (
+          <tr>
+            <td>
+              <code set:html={breakable(e.path)} />
+            </td>
+            <td>
+              <code set:html={breakable(e.file)} />
+            </td>
+          </tr>
+        ))
+      }
+    </ScrollTable>
+  </Section>
+
+  <Section {...sections.files}>
+    <ScrollTable label="Every file the package ships" head={["File", "What it is"]}>
+      {
+        files.map((row) => (
+          <tr>
+            <td>
+              <ul class="names">
+                {row.files.map((f) => (
+                  <li>
+                    <code set:html={breakable(f)} />
+                  </li>
+                ))}
+              </ul>
+            </td>
+            <td set:html={inlineCode(row.text)} />
+          </tr>
+        ))
+      }
+    </ScrollTable>
+  </Section>
+
+  <Section {...sections.dtcg}>
+    <div class="prose">
+      <p>
+        <code>dist/infragistics.tokens.json</code> holds the tokens in the format of the Design Tokens Community
+        Group (DTCG), a shared standard for token files. A site imports it as <code>{dtcgImport.path}</code>.
+      </p>
+      <h3>Why it is there</h3>
+      <p>
+        <code>tokens.json</code> is the package's own format; only this site and the package's tools read it. A design
+        tool or a native platform that reads the standard can take the same tokens without code written for this
+        package.
+      </p>
+      <h3>What it holds</h3>
+      <p>
+        {DTCG.count} tokens, in the light variant only. <code>tokens.json</code> records the light values, and{" "}
+        <code>theme.css</code> works out the dark variant in the browser, so there are no dark values to write into
+        the file.
+      </p>
+      <p>
+        {DTCG.cssOnly.length} tokens exist only in CSS, because the format cannot express them. The file lists them
+        under its <code>com.infragistics.css-only</code> extension:
+      </p>
+    </div>
+    <ScrollTable label="The tokens the DTCG file cannot express" head={["Token", "Why"]}>
+      {
+        DTCG.cssOnly.map((t) => (
+          <tr>
+            <td>
+              <code>{t.name}</code>
+            </td>
+            <td>{t.reason[0].toUpperCase() + t.reason.slice(1)}.</td>
+          </tr>
+        ))
+      }
+    </ScrollTable>
+  </Section>
+
+  <Section {...sections.check}>
+    <p class="lead">
+      <code>dist/cli/</code> is the <code>{packageName}</code> command. It checks a site's source against the rules;{" "}
+      <a href={href("guide/rules/")}>Rules</a> lists what it reports.
+    </p>
+    <CodeBlock code={checkCommand(packageName)} lang="sh" label="the check command" />
+  </Section>
+</SectionsLayout>
+
+<style>
+  .names {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose {
+    max-inline-size: var(--igd-container-prose-max-width);
+    margin-block-end: var(--igd-space-stack-md);
+  }
+
+  .prose h3 {
+    margin-block: var(--igd-space-stack-md) var(--igd-space-stack-xs);
+  }
+
+  .prose p {
+    margin-block: 0 var(--igd-space-stack-sm);
+  }
+</style>
