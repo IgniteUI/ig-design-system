@@ -10,7 +10,16 @@ import ScrollTable from "@/components/ui/ScrollTable.astro";
 import SectionsLayout from "@/layouts/SectionsLayout.astro";
 import { cssVar, tokens } from "@/lib/design-system.ts";
 import { href } from "@/lib/paths.ts";
-import { groupColours, isEngine, PALETTE_FAMILIES, rampOf, readersOf } from "@/lib/tokens.ts";
+import {
+  groupColours,
+  isEngine,
+  JOBS,
+  type Job,
+  PALETTE_FAMILIES,
+  pick,
+  rampOf,
+  readersOf,
+} from "@/lib/tokens.ts";
 
 const all = Object.values(tokens).flatMap((v) =>
   v && typeof v === "object" && "tokens" in v ? (v.tokens as typeof tokens.color.tokens) : [],
@@ -19,13 +28,26 @@ const readers = readersOf(all);
 const { raw } = groupColours(tokens.color.tokens);
 const ramps = PALETTE_FAMILIES.map((family) => {
   const steps = rampOf(raw[family] ?? []);
-  return { family, steps, accents: (raw[family] ?? []).filter((t) => !steps.includes(t)) };
+  const rest = (raw[family] ?? []).filter((t) => !steps.includes(t));
+  const seed = rest.find((t) => t.name.endsWith("-seed"));
+  return { family, steps, seed, accents: rest.filter((t) => t !== seed) };
 }).filter((r) => r.steps.length);
-const everyStep = ramps.flatMap((r) => [...r.steps, ...r.accents]);
+const everyStep = ramps.flatMap((r) => [...r.steps, ...r.accents, ...(r.seed ? [r.seed] : [])]);
 const stepCount = everyStep.length;
 const readCount = everyStep.filter((s) => readers[s.name]?.length).length;
 const steps = tokens.spacing.tokens.filter((t) => isEngine(t.name));
 const elevations = tokens.shadow.tokens.filter((t) => isEngine(t.name));
+
+/** The step the key under the palette's intro explains, with the label and count its ramp shows. */
+const KEY_STEP = "ig-primary-600";
+const keyLabel = KEY_STEP.split("-").pop();
+const keyStep = pick(all, [KEY_STEP], "the key of the Engine page")[0];
+/** What each job covers, in the key. */
+const JOB_NOTES: Record<Job, string> = {
+  Fill: "In the Job column: a background, a fill or an icon tile.",
+  Line: "In the Job column: a border or a focus ring.",
+  Text: "In the Job column: text or an icon.",
+};
 
 const sections = {
   palette: { id: "palette", title: "Palette", count: stepCount },
@@ -51,14 +73,54 @@ const sections = {
 
   <Section {...sections.palette}>
     <p class="intro">
-      Each step is labelled in its contrast colour, with the number of tokens that read it under it. A family
-      built from a seed shows its accent steps and the seed below its shades. {readCount} of the{" "}
-      {stepCount} steps are read.
+      Each family is a row of shades, from 50, the lightest, to 900, the darkest; surface has four named steps
+      instead. The table under the shades lists the steps the design system uses, with their job and their tokens.
+      {readCount} of the {stepCount} steps have a job. The package declares the rest too, so an Ignite UI component on the page finds its palette colours.
     </p>
+    <figure class="key">
+      <figcaption>How to read a family</figcaption>
+      <dl>
+        <div>
+          <dt>{keyLabel}</dt>
+          <dd>
+            The step's place in its family, the last part of its name: <code>{cssVar(KEY_STEP)}</code>. The label is
+            in the colour that reads on the step. Click a step to copy its name.
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <output data-colour={cssVar(KEY_STEP)}>{keyStep.value}</output>
+          </dt>
+          <dd>The step's colour, as a hex value.</dd>
+        </div>
+        {
+          JOBS.map((job) => (
+            <div>
+              <dt>{job}</dt>
+              <dd>{JOB_NOTES[job]}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Seed</dt>
+          <dd>Beside the family's name: the exact colour the engine built the family from. Click it to copy its name.</dd>
+        </div>
+        <div>
+          <dt>A100 … A700</dt>
+          <dd>A second row in a family built from a seed: its accent steps.</dd>
+        </div>
+      </dl>
+    </figure>
     <p class="lead">
-      The counts are those of the light variant. In the dark one the gray and surface families hold other
-      values, and some text colours read a lighter step of their family.
+      The tokens under each family are those of the light variant. In the dark one, some text colours read a
+      lighter step of their family.
     </p>
+    <div class="picker" data-family-picker hidden>
+      <label for="family">Family</label>
+      <select id="family">
+        {ramps.map((ramp) => <option value={ramp.family}>{ramp.family}</option>)}
+      </select>
+    </div>
     <ul class="ramps">{ramps.map((ramp) => <PaletteRamp {...ramp} readers={readers} />)}</ul>
   </Section>
 
@@ -103,7 +165,96 @@ const sections = {
   </p>
 </SectionsLayout>
 
+<script>
+  import "@/scripts/family-picker.ts";
+</script>
+
 <style>
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: var(--igd-space-gap-sm);
+    margin-block-end: var(--igd-space-stack-md);
+  }
+
+  .picker[hidden] {
+    display: none;
+  }
+
+  .picker label {
+    color: var(--igd-color-foreground-heading);
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .picker select {
+    min-inline-size: var(--igd-field-min-width);
+    min-block-size: var(--igd-size-control-md);
+    padding-inline: var(--igd-space-inset-sm);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-control);
+    border-radius: var(--igd-radius-control);
+    background: var(--igd-color-background-page);
+    color: var(--igd-color-foreground-default);
+    font: inherit;
+  }
+
+  .picker select:focus-visible {
+    outline: var(--igd-focus-ring-width) solid var(--igd-color-focus-ring);
+    outline-offset: var(--igd-focus-ring-offset);
+  }
+
+  .ramps :global([data-family-off]) {
+    display: none;
+  }
+
+  .key {
+    display: grid;
+    gap: var(--igd-space-gap-sm);
+    max-inline-size: var(--igd-container-prose-max-width);
+    margin: 0 0 var(--igd-space-stack-lg);
+    padding: var(--igd-space-inset-md);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
+    border-radius: var(--igd-radius-card);
+  }
+
+  .key figcaption {
+    color: var(--igd-color-foreground-heading);
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .key-more {
+    margin: 0;
+    color: var(--igd-color-foreground-subtle);
+  }
+
+  .key dt {
+    font-family: var(--igd-font-mono);
+    font-size: var(--igd-type-body-2xs-font-size);
+    font-weight: var(--igd-font-weight-semibold);
+  }
+
+  .key dl {
+    display: grid;
+    gap: var(--igd-space-gap-xs);
+    margin: 0;
+  }
+
+  .key dl div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--igd-space-gap-sm);
+  }
+
+  .key dd {
+    margin: 0;
+    color: var(--igd-color-foreground-subtle);
+  }
+
+  @container (inline-size < 40rem) {
+    .key dl div {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+  }
+
   [data-filter-rest] {
     margin-block-end: var(--igd-space-stack-3xl);
   }

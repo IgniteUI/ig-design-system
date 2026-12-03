@@ -1,72 +1,121 @@
 ---
-// A family of the engine palette: its shades in one row and its accent steps and seed in a second, each step a button
-// that copies it, labelled in its contrast colour, with the number of tokens that read it under it and those tokens below.
+// A family of the engine palette: its name and seed, its shades and accent steps as buttons that copy them,
+// and a table of the steps tokens use, with each step's job and its tokens.
 import { cssVar, type Token } from "@/lib/design-system.ts";
 import { href } from "@/lib/paths.ts";
+import { jobsOf } from "@/lib/tokens.ts";
 
 interface Props {
   family: string;
   steps: Token[];
-  /** The accent steps and the seed, in a second, shorter row. */
+  /** The accent steps, in a second, shorter row. */
   accents?: Token[];
+  /** The seed the engine built the family from, shown beside the family's name. */
+  seed?: Token;
   /** The tokens that read each step, by the step's name. */
   readers: Record<string, Token[]>;
 }
 
-const { family, steps, accents = [], readers } = Astro.props;
+const { family, steps, accents = [], seed, readers } = Astro.props;
 const rows = [steps, accents].filter((row) => row.length);
-const read = rows.flat().filter((step) => readers[step.name]?.length);
+const read = [...rows.flat(), ...(seed ? [seed] : [])].filter((step) => readers[step.name]?.length);
 const label = (step: Token) => step.name.split("-").pop();
 const count = (step: Token) => readers[step.name]?.length ?? 0;
+const jobs = (step: Token) => jobsOf(readers[step.name] ?? []);
+const said = (step: Token) =>
+  count(step)
+    ? `Read by ${count(step)} ${count(step) === 1 ? "token" : "tokens"}: ${jobs(step).join(", ").toLowerCase()}.`
+    : "No token reads it.";
+const fill = (step: Token) =>
+  `background: var(${cssVar(step.name)}); color: var(${cssVar(`${step.name}-contrast`)})`;
 ---
 
-<li data-ig-scope class="family-row" data-filter-group>
-  <span class="family"><span>--ig-</span>{family}</span>
-  <div class="steps">
-    {rows.map((row, r) => (
-    <ol class:list={{ accents: r > 0 }}>
-      {
-        row.map((step) => (
-          <li data-token={step.name} id={step.name}>
-            <button
-              type="button"
-              style={`background: var(${cssVar(step.name)}); color: var(${cssVar(`${step.name}-contrast`)})`}
-              data-copy={cssVar(step.name)}
-              data-colour-title={cssVar(step.name)}
-              aria-label={`Copy var(${cssVar(step.name)}). ${count(step) ? `Read by ${count(step)} ${count(step) === 1 ? "token" : "tokens"}.` : "No token reads it."}`}
-            >
-              {label(step)}
-            </button>
-            <span class:list={["count", { none: !count(step) }]} aria-hidden="true">{count(step) || "·"}</span>
-          </li>
-        ))
-      }
-    </ol>
-    ))}
+<li data-ig-scope class="family-row" data-filter-group data-family={family}>
+  <div class="head">
+    <span class="family"><span>--ig-</span>{family}</span>
     {
-      read.length ? (
-        <dl class="readers">
-          {read.map((step) => (
-            <div>
-              <dt>{label(step)}</dt>
-              <dd>
-                {readers[step.name].map((t) => (
-                  <>
-                    <a href={href(`tokens/?q=${t.name}`)}>
-                      <span class="swatch" style={`background: var(${cssVar(t.name)})`} aria-hidden="true" />
-                      <code>{cssVar(t.name)}</code>
-                    </a>
-                  </>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p class="readers">No token reads this family.</p>
+      seed && (
+        <div class="seed" data-token={seed.name} id={seed.name}>
+          <button
+            type="button"
+            data-copy={cssVar(seed.name)}
+            data-colour-title={cssVar(seed.name)}
+            aria-label={`Copy ${cssVar(seed.name)}, the seed of the family. ${said(seed)}`}
+          >
+            <span class="dot" style={`background: var(${cssVar(seed.name)})`} aria-hidden="true" />
+            Seed
+            <output class="seed-hex" data-colour={cssVar(seed.name)}>{seed.value}</output>
+          </button>
+        </div>
       )
     }
   </div>
+
+  <div class="ramp">
+    {
+      rows.map((row, r) => (
+        <ol class:list={{ accents: r > 0 }}>
+          {row.map((step) => (
+            <li data-token={step.name} id={step.name}>
+              <button
+                type="button"
+                style={fill(step)}
+                data-copy={cssVar(step.name)}
+                data-colour-title={cssVar(step.name)}
+                aria-label={`Copy ${cssVar(step.name)}. ${said(step)}`}
+              >
+                {label(step)}
+                <output class="hex" data-colour={cssVar(step.name)}>
+                  {step.value}
+                </output>
+              </button>
+            </li>
+          ))}
+        </ol>
+      ))
+    }
+  </div>
+
+  {
+    read.length ? (
+      <table class="uses" aria-label={`The steps of --ig-${family} that tokens use`}>
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col">Job</th>
+            <th scope="col">Tokens</th>
+          </tr>
+        </thead>
+        <tbody>
+          {read.map((step) => (
+            <tr>
+              <th scope="row">
+                <span class="step">
+                  <span class="dot" style={`background: var(${cssVar(step.name)})`} aria-hidden="true" />
+                  {label(step)}
+                </span>
+              </th>
+              <td>{jobs(step).join(", ")}</td>
+              <td>
+                <ul class="readers">
+                  {readers[step.name].map((t) => (
+                    <li>
+                      <a href={href(`tokens/?q=${t.name}`)}>
+                        <span class="swatch" style={`background: var(${cssVar(t.name)})`} aria-hidden="true" />
+                        <code>{cssVar(t.name)}</code>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <p class="none">No token uses this family. It is there for Ignite UI components.</p>
+    )
+  }
 </li>
 
 <script>
@@ -77,28 +126,62 @@ const count = (step: Token) => readers[step.name]?.length ?? 0;
 <style>
   .family-row {
     display: grid;
-    grid-template-columns: var(--igd-field-min-width) minmax(0, 1fr);
-    align-items: start;
     gap: var(--igd-space-gap-md);
-    padding-block-end: var(--igd-space-inset-md);
+    padding-block-end: var(--igd-space-inset-lg);
     border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
   }
 
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--igd-space-gap-md);
+  }
+
   .family {
-    padding-block-start: var(--igd-space-inset-sm);
-    white-space: nowrap;
     font-family: var(--igd-font-mono);
-    font-size: var(--igd-type-body-xs-font-size);
+    font-size: var(--igd-type-body-md-font-size);
+    font-weight: var(--igd-font-weight-semibold);
   }
 
   .family span {
     color: var(--igd-color-foreground-faint);
+    font-weight: var(--igd-font-weight-regular);
   }
 
-  .steps {
+  .seed button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--igd-space-gap-xs);
+    min-block-size: var(--igd-size-control-sm);
+    padding-inline: var(--igd-space-inset-sm);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-default);
+    border-radius: var(--igd-radius-action);
+    background: var(--igd-color-background-page);
+    color: var(--igd-color-foreground-default);
+    font-size: var(--igd-type-body-xs-font-size);
+    cursor: copy;
+  }
+
+  .seed-hex {
+    font-family: var(--igd-font-mono);
+    color: var(--igd-color-foreground-subtle);
+  }
+
+  .dot {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--igd-size-icon-xs);
+    block-size: var(--igd-size-icon-xs);
+    border: var(--igd-border-width-default) solid var(--igd-color-border-default);
+    border-radius: var(--igd-radius-action);
+  }
+
+  /* The ramp is a container, so a hex is shown only where a step has room for it. */
+  .ramp {
+    container-type: inline-size;
     display: grid;
-    gap: var(--igd-space-gap-sm);
-    min-inline-size: 0;
+    gap: var(--igd-space-gap-xs);
   }
 
   ol {
@@ -115,12 +198,6 @@ const count = (step: Token) => readers[step.name]?.length ?? 0;
     grid-auto-columns: calc(100% / 10);
   }
 
-  ol li {
-    display: grid;
-    gap: var(--igd-space-gap-3xs);
-    text-align: center;
-  }
-
   /* The ends of the row are rounded on the steps themselves, so nothing clips a focus ring. */
   ol li:first-child button {
     border-start-start-radius: var(--igd-radius-badge);
@@ -132,13 +209,13 @@ const count = (step: Token) => readers[step.name]?.length ?? 0;
     border-end-end-radius: var(--igd-radius-badge);
   }
 
-  button:focus-visible {
-    position: relative;
-  }
-
-  button {
+  ol button {
+    display: grid;
+    place-content: center;
+    gap: var(--igd-space-gap-3xs);
     inline-size: 100%;
     min-block-size: var(--igd-size-control-lg);
+    padding-block: var(--igd-space-inset-xs);
     border: 0;
     box-shadow: inset 0 0 0 var(--igd-border-width-default) var(--igd-color-border-subtle);
     font-family: var(--igd-font-mono);
@@ -146,73 +223,93 @@ const count = (step: Token) => readers[step.name]?.length ?? 0;
     cursor: copy;
   }
 
-  .count {
-    color: var(--igd-color-foreground-default);
-    font-family: var(--igd-font-mono);
-    font-size: var(--igd-type-body-2xs-font-size);
-    font-weight: var(--igd-font-weight-semibold);
+  button:focus-visible {
+    position: relative;
   }
 
-  .count.none {
-    color: var(--igd-color-foreground-faint);
-    font-weight: var(--igd-font-weight-regular);
+  /* The hex takes the step's label colour and face, which read on the step. */
+  .hex {
+    color: inherit;
+    font: inherit;
   }
 
-  .readers {
-    display: grid;
-    gap: var(--igd-space-gap-3xs);
-    margin: 0;
-    color: var(--igd-color-foreground-subtle);
+  @container (inline-size < 38rem) {
+    .hex {
+      display: none;
+    }
+  }
+
+  .uses {
+    inline-size: 100%;
+    border-collapse: collapse;
     font-size: var(--igd-type-body-xs-font-size);
     line-height: var(--igd-type-body-xs-line-height);
   }
 
-  .readers div {
-    display: grid;
-    grid-template-columns: 7ch minmax(0, 1fr);
-    gap: var(--igd-space-gap-sm);
+  .uses th,
+  .uses td {
+    padding: var(--igd-space-inset-xs) var(--igd-space-inset-sm);
+    border-block-end: var(--igd-border-width-default) solid var(--igd-color-border-subtle);
+    text-align: start;
+    vertical-align: top;
   }
 
-  .readers dt {
-    font-family: var(--igd-font-mono);
+  .uses thead th {
     color: var(--igd-color-foreground-faint);
+    font-weight: var(--igd-font-weight-semibold);
   }
 
-  /* Each reader moves to the next line whole; a name wider than the line breaks after a hyphen. */
-  .readers dd {
+  .uses .step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--igd-space-gap-xs);
+  }
+
+  .uses tbody th {
+    font-family: var(--igd-font-mono);
+    font-weight: var(--igd-font-weight-regular);
+    white-space: nowrap;
+  }
+
+  .uses td:nth-child(2) {
+    color: var(--igd-color-foreground-subtle);
+    white-space: nowrap;
+  }
+
+  /* Each token moves to the next line whole; a name wider than the line breaks after a hyphen. */
+  .readers {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--igd-space-gap-3xs) var(--igd-space-gap-sm);
+    gap: var(--igd-space-gap-3xs) var(--igd-space-gap-md);
     margin: 0;
-    min-inline-size: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .readers a {
     display: inline-flex;
     align-items: baseline;
+    gap: var(--igd-space-gap-3xs);
     max-inline-size: 100%;
   }
 
-  /* Each token that reads the step, in its own colour, which a derived state can shift from the step. */
+  /* Each token in its own colour, which a derived state can shift from the step. */
   .swatch {
     display: inline-block;
+    flex: none;
     inline-size: var(--igd-size-icon-xs);
     block-size: var(--igd-size-icon-xs);
-    flex: none;
-    margin-inline-end: var(--igd-space-gap-3xs);
     border: var(--igd-border-width-default) solid var(--igd-color-border-default);
     border-radius: var(--igd-radius-control);
-    vertical-align: middle;
+    align-self: center;
   }
 
   .readers code {
-    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
-  @container (inline-size < 40rem) {
-    .family-row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--igd-space-gap-xs);
-    }
+  .none {
+    margin: 0;
+    color: var(--igd-color-foreground-subtle);
   }
 </style>

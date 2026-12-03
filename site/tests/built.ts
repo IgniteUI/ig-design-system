@@ -31,6 +31,7 @@ export const ROUTES = [
   "logo/",
   "guide/",
   "guide/component/",
+  "guide/package/",
   "guide/rules/",
   "guide/naming/",
   "adopting/",
@@ -42,6 +43,7 @@ export const ROUTES = [
 export const GUIDE_ROUTES = [
   "guide/",
   "guide/component/",
+  "guide/package/",
   "guide/rules/",
   "guide/naming/",
   "adopting/",

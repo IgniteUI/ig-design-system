@@ -14,13 +14,13 @@ The stylesheets and the token data a site loads are in `dist/`. The package has 
 |---|---|
 | `dist/tokens.css` | Every token as a CSS custom property, with its default value. Load it first. |
 | `dist/theme.css` | The live layer: tokens that follow the theming dials, state colours derived from their base token, the dark variant and the type classes. Load it second. |
-| `dist/base.css` | Optional. Element styles built on the tokens: page, headings, links, code, keyboard focus. Load it third on a site that has no element styles of its own; a docs site leaves it out. |
-| `dist/fonts.css` | Optional. The `@font-face` rules for the three faces in `dist/fonts/`. Load it on a site that does not already load Plus Jakarta Sans, DM Sans and JetBrains Mono; a site that gets them from Google Fonts leaves it out. |
+| `dist/base.css` | Optional. Element styles built on the tokens: page, headings, links, code, keyboard focus. Load it third on a site that has no element styles of its own. |
+| `dist/fonts.css` | Optional. The `@font-face` rules for the three faces in `dist/fonts/`. Load it on a site that does not already load Plus Jakarta Sans, DM Sans and JetBrains Mono. |
 | `llms.txt`, `llms-full.txt` | For AI agents: the rules for code that uses the tokens, and every token with its value and use, plus the custom properties only the stylesheets declare. Generated on every build. Importable as `ig-design-system/llms.txt` and `ig-design-system/llms-full.txt`. |
-| `CHANGELOG.md`, `docs/ADOPTING.md`, `docs/MIGRATION.md`, `docs/examples/` | Shipped beside `dist/`, because `llms.txt` links to them. `docs/examples/` holds a card written to the rules: `card.html` and its stylesheet `card.css`. `AGENTS.md`, the guide to working in this repository, is not shipped: an agent in a site reads `llms.txt`. |
+| `CHANGELOG.md`, `docs/ADOPTING.md`, `docs/MIGRATION.md`, `docs/examples/` | Shipped beside `dist/`, because `llms.txt` links to them. `docs/examples/` holds two components written to the rules: a card (`card.html` and its stylesheet `card.css`) and a sign-up form with its states (`signup-form.html` and `signup-form.css`). `AGENTS.md`, the guide to working in this repository, is not shipped: an agent in a site reads `llms.txt`. |
 | `dist/cli/` | The compiled `ig-design-system` command. |
 | `dist/tokens.json` | The token source: names, values, what each token is for, and where each colour comes from (`source`: an engine step, a palette step the package does not publish, another token, another token at an opacity, or the engine's adaptive contrast). |
-| `dist/infragistics.tokens.json` | The same tokens in the Design Tokens Community Group format (2025.10), for design tools and native platforms. |
+| `dist/infragistics.tokens.json` | The same tokens in the Design Tokens Community Group format (2025.10), for design tools and native platforms. It holds the light variant only: `tokens.json` records the light values, and `theme.css` works out the dark variant in the browser. Tokens the format cannot express are listed under its `com.infragistics.css-only` extension. |
 | `dist/fonts/` | Plus Jakarta Sans, DM Sans and JetBrains Mono (variable, Latin), each with its SIL Open Font License. |
 
 ```html
@@ -54,7 +54,7 @@ The stylesheets and the token data a site loads are in `dist/`. The package has 
 | Brand book (`/logo/`) | The three logo files, their colours and proportion read from the files, the surfaces a logo sits on with the measured contrast, clear space, smallest sizes, a do and don't list, and the name, co-branding and accessibility rules. |
 | Guide documents (`/adopting/`, `/migration/`, `/changelog/`) | `docs/ADOPTING.md`, `docs/MIGRATION.md` and `CHANGELOG.md`, rendered from the files. Every Guide page lists the Guide's pages and documents on the left and its own sections under On this page. `site/integrations/document-markdown.mjs`, a plugin of Astro's Markdown processor, links the documents to each other as pages, adds a copy button to a code sample, and makes a new name in a table a copy button. |
 
-Nothing the site shows is typed twice. The pages read `dist/tokens.json`, the Markdown files, `package.json`, the rules in `src/rules.ts`, the check rules in `checks/rules.ts` and the example card in `docs/examples/` at build time, and nothing the build writes is committed. Change a token, a document or a rule in one place and the next build shows it.
+Nothing the site shows is typed twice. The pages read `dist/tokens.json`, the Markdown files, `package.json`, the rules in `src/rules.ts`, the check rules in `checks/rules.ts` and the examples in `docs/examples/` at build time, and nothing the build writes is committed. Change a token, a document or a rule in one place and the next build shows it.
 
 ```sh
 npm run site:install   # once: install the site's own dependencies

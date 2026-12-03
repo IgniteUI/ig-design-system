@@ -103,6 +103,35 @@ export const readersOf = (all: Token[]) => {
   return readers;
 };
 
+/** The jobs a colour token does, in the order the Engine page lists them. */
+export const JOBS = ["Fill", "Line", "Text"] as const;
+export type Job = (typeof JOBS)[number];
+
+const JOB_PATTERNS: [Job, RegExp][] = [
+  [
+    "Fill",
+    /^color-background-|-background$|^tile-\d+$|^window-dot-|^color-accent-/,
+  ],
+  ["Line", /^color-border-|-border$|^color-focus-ring/],
+  ["Text", /^color-foreground-|-foreground$|^rating-star$/],
+];
+
+/** The job of a colour token, from its name: a fill, a line (border or focus ring), or text and icons. */
+export const jobOf = (name: string): Job => {
+  const job = JOB_PATTERNS.find(([, pattern]) => pattern.test(name))?.[0];
+  if (!job)
+    throw new Error(
+      `The Engine page cannot tell the job of "${name}". Name it for its job (color-background-*, color-border-*, color-foreground-*), or add its pattern to JOB_PATTERNS in site/src/lib/tokens.ts.`,
+    );
+  return job;
+};
+
+/** The jobs the given tokens do, each once, in the order of JOBS. */
+export const jobsOf = (readers: Token[]) => {
+  const jobs = new Set(readers.map((t) => jobOf(t.name)));
+  return JOBS.filter((j) => jobs.has(j));
+};
+
 /** Finds tokens by name, in the order named, or stops the build with the name that is missing. */
 export const pick = (tokens: Token[], names: string[], where: string) =>
   names.map((n) => {

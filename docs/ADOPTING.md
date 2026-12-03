@@ -40,7 +40,7 @@ Do this in two passes. The first is small and proves the look; the second is mec
 
 Choosing the token:
 
-- Choose by **role**, not by the nearest colour. Text is `color-text-*`, a fill is `color-surface-*`, a line is `color-border-*`. A gray used as a border and the same gray used as text are two different tokens.
+- Choose by **role**, not by the nearest colour. Text and icons are `color-foreground-*`, a fill is `color-background-*`, a line is `color-border-*`. A gray used as a border and the same gray used as text are two different tokens.
 - A **step number does not carry over**. The palette's steps are solved for contrast, so `success-900` is near-black here where another ramp had a green. Compare the rendered colour, never the number.
 - A site name with **no token** keeps its value. List those; each is a question for the design system, not a reason to pick the closest token.
 - A name the site **sets on a scope** (a wider gutter on one page) sets the design system name on that scope after the rename.

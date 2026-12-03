@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import tokens from "../../../dist/tokens.json" with { type: "json" };
 import {
   engineOf,
   groupColours,
   isEngine,
+  jobOf,
+  jobsOf,
   pick,
   previewOf,
   rampOf,
@@ -147,5 +150,59 @@ describe("the engine tokens", () => {
       "caption-color",
     ]);
     expect(readers["space-md"].map((t) => t.name)).toEqual(["space-inset-md"]);
+  });
+});
+
+describe("jobOf", () => {
+  it("calls a background or a tile a fill", () => {
+    expect(jobOf("color-background-tint")).toBe("Fill");
+    expect(jobOf("badge-bundle-background")).toBe("Fill");
+    expect(jobOf("tile-7")).toBe("Fill");
+  });
+
+  it("calls a border or a focus ring a line", () => {
+    expect(jobOf("color-border-control")).toBe("Line");
+    expect(jobOf("color-focus-ring")).toBe("Line");
+  });
+
+  it("calls a foreground text", () => {
+    expect(jobOf("color-foreground-link")).toBe("Text");
+    expect(jobOf("table-mark-yes-foreground")).toBe("Text");
+  });
+
+  it("names a token it cannot place, and where to add its pattern", () => {
+    expect(() => jobOf("glow-brand")).toThrow(
+      /cannot tell the job of "glow-brand".*JOB_PATTERNS/,
+    );
+  });
+
+  it("places every token that reads a palette step", () => {
+    const all = Object.values(tokens).flatMap((v) =>
+      v && typeof v === "object" && "tokens" in v
+        ? (v.tokens as { name: string; value: string; usage: string }[])
+        : [],
+    );
+    const readers = readersOf(all);
+    const colours = Object.entries(readers)
+      .filter(([step]) => step.startsWith("ig-"))
+      .flatMap(([, r]) => r.map((x) => x.name));
+    expect(colours.length).toBeGreaterThan(0);
+    for (const name of colours) expect(() => jobOf(name)).not.toThrow();
+  });
+});
+
+describe("jobsOf", () => {
+  it("lists each job once, fills first", () => {
+    expect(
+      jobsOf([
+        t("color-foreground-info"),
+        t("color-background-action-hover"),
+        t("color-foreground-link-hover"),
+      ]),
+    ).toEqual(["Fill", "Text"]);
+  });
+
+  it("lists no job for a step no token reads", () => {
+    expect(jobsOf([])).toEqual([]);
   });
 });

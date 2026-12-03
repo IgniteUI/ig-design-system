@@ -142,6 +142,118 @@ describe("docs/examples/card.html", () => {
   });
 });
 
+describe("docs/examples/signup-form.html", () => {
+  let form: Page;
+
+  /** A computed property of the first element the selector matches. */
+  const style = (selector: string, property: string) =>
+    form.evaluate(
+      ([selector, property]) =>
+        getComputedStyle(document.querySelector(selector)!).getPropertyValue(
+          property,
+        ),
+      [selector, property],
+    );
+
+  /** The computed colour of a token, read from a probe element. */
+  const tokenColour = (token: string) =>
+    form.evaluate((token) => {
+      const probe = document.createElement("i");
+      probe.style.color = `var(${token})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    }, token);
+
+  /** The client rectangles of the elements the selectors match. */
+  const boxes = (...selectors: string[]) =>
+    form.evaluate(
+      (selectors) =>
+        selectors.map((s) => {
+          const r = document.querySelector(s)!.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+        }),
+      selectors,
+    );
+
+  beforeAll(async () => {
+    form = await browser.newPage();
+    await form.goto(
+      pathToFileURL(path.resolve("docs/examples/signup-form.html")).href,
+    );
+  });
+
+  afterAll(() => form.close());
+
+  it("draws the field's border in the control border colour at rest", async () => {
+    expect(await style("#default-email", "border-top-color")).toBe(
+      await tokenColour("--igd-color-border-control"),
+    );
+  });
+
+  it("darkens only the button's fill on hover", async () => {
+    const button = "#default button";
+    const rest = await style(button, "height");
+    await form.hover(button);
+    expect(await style(button, "background-color")).toBe(
+      await tokenColour("--igd-color-background-action-hover"),
+    );
+    expect(await style(button, "height")).toBe(rest);
+    await form.mouse.move(0, 0);
+  });
+
+  it("rings the field in the focus colour when it takes focus", async () => {
+    await form.focus("#default-email");
+    expect(await style("#default-email", "outline-color")).toBe(
+      await tokenColour("--igd-color-focus-ring"),
+    );
+    expect(await style("#default-email", "outline-width")).toBe("3px");
+    expect(await style("#default-email", "outline-offset")).toBe("2px");
+    await form.evaluate(() => (document.activeElement as HTMLElement).blur());
+  });
+
+  it("draws an invalid field's border and message in the error colour", async () => {
+    const error = await tokenColour("--igd-color-foreground-error");
+    expect(await style("#invalid-email", "border-top-color")).toBe(error);
+    expect(await style("#invalid-error", "color")).toBe(error);
+  });
+
+  it("marks a field the person left invalid, with no script", async () => {
+    await form.click("#default-email");
+    await form.keyboard.type("you.company.com");
+    await form.keyboard.press("Tab");
+    expect(await style("#default-email", "border-top-color")).toBe(
+      await tokenColour("--igd-color-foreground-error"),
+    );
+  });
+
+  it("fades a disabled field and button to the disabled opacity", async () => {
+    expect(await style("#disabled-email", "opacity")).toBe("0.45");
+    expect(await style("#disabled button", "opacity")).toBe("0.45");
+  });
+
+  it("puts the button beside the field in a wide form", async () => {
+    await form.setViewportSize({ width: 1280, height: 800 });
+    const [field, button] = await boxes("#default-email", "#default button");
+    expect(button.top).toBe(field.top);
+    expect(button.left).toBeGreaterThan(field.right);
+  });
+
+  it("moves the button under the help line in a form narrower than 24rem", async () => {
+    await form.setViewportSize({ width: 320, height: 800 });
+    const [help, button] = await boxes("#default-help", "#default button");
+    expect(button.top).toBeGreaterThan(help.bottom);
+    await form.setViewportSize({ width: 1280, height: 800 });
+  });
+
+  it("keeps a disabled button's fill on hover", async () => {
+    const fill = await style("#disabled button", "background-color");
+    await form.hover("#disabled button", { force: true });
+    expect(await style("#disabled button", "background-color")).toBe(fill);
+  });
+});
+
 describe("a light region inside a dark one", () => {
   const scheme = (id: string) =>
     page.evaluate(
