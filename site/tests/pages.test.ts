@@ -47,8 +47,12 @@ const exists = (name: string, all: Iterable<string>) =>
 
 /** The names a page shows in code that the package does not declare: custom properties, and an inline code that is a whole token name, family or type class. */
 const unknownNames = (html: string) => {
+  // The text of each code element: the parts between its tags, joined.
   const codes = [...html.matchAll(/<code[^>]*>(.*?)<\/code>/gs)].map((m) =>
-    m[1].replace(/<[^>]+>/g, "").trim(),
+    m[1]
+      .split(/<[^>]*>/)
+      .join("")
+      .trim(),
   );
   const unknown = new Set<string>();
   for (const code of codes) {
