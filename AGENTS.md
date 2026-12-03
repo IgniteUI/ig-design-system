@@ -186,7 +186,7 @@ Why no dials: they are the engine's, so an Ignite UI component reads them. With 
 ### 10. The documentation is an Astro site, and nothing it shows is typed twice
 
 - `site/` is an Astro project. It is not part of the npm package and has its own `package.json`, lockfile and tests. The package keeps no dependencies.
-- The site reads its facts where they live: tokens from `dist/tokens.json`, the documents from `docs/ADOPTING.md`, `docs/MIGRATION.md` and `CHANGELOG.md`, the package name and repository from `package.json`, the stylesheet order, the dials and the commands from `src/usage.ts`, the rules from `src/rules.ts`, what the check reports from `checks/rules.ts`, and the example card from `docs/examples/`. `site/src/lib/design-system.ts` is the one module that imports from outside `site/`.
+- The site reads its facts where they live: tokens from `dist/tokens.json`, the documents from `docs/ADOPTING.md`, `docs/MIGRATION.md` and `CHANGELOG.md`, the package name and repository from `package.json`, the stylesheet order, the dials and the commands from `src/usage.ts`, the rules from `src/rules.ts`, what the check reports from `checks/rules.ts`, and the examples from `docs/examples/`. `site/src/lib/design-system.ts` is the one module that imports from outside `site/`.
 - Nothing the site builds is committed. `site/dist/` is ignored; the Pages workflow builds it.
 - Tokens is an overview (`/tokens/`, with one search over every family) and one page per family (`/tokens/<family>/`, `TOKEN_FAMILY_PAGES` in `site/src/data/navigation.ts`), with the same menu and On this page as the Guide. Every token is a row: preview, name, use, value; a text colour previews as "Aa" in that colour. The family pages show no code samples; those are the Guide's. A name button copies exactly the name it shows. The owner chose this on 2026-11-26.
 - A new kind of token gets a section on a Tokens family page. The page reads the rendered value in the browser, so it cannot disagree with the stylesheets. A test fails when a token of `tokens.json` is on neither a Tokens page nor the Engine page.
@@ -266,7 +266,7 @@ Nothing below is decided. Ask the owner before acting on one.
 
 ## Keeping the documentation true
 
-- A fact lives in one module and every page, file and help text reads it from there: tokens in `dist/tokens.json`, the stylesheets, dials and commands in `src/usage.ts`, the rules in `src/rules.ts`, the check rules in `checks/rules.ts`, the example card in `docs/examples/`.
+- A fact lives in one module and every page, file and help text reads it from there: tokens in `dist/tokens.json`, the stylesheets, dials and commands in `src/usage.ts`, the rules in `src/rules.ts`, the check rules in `checks/rules.ts`, the examples in `docs/examples/`.
 - A Markdown file cannot import a module, so `src/docs.test.ts` compares `README.md` and `docs/ADOPTING.md` with those modules: the check rules, the files the package ships, the type tables and the inputs of the reusable workflow. When it fails, change the document, or the module if the document was right.
 - Do not write a number or a state that nothing checks: "8 steps", "not on npm yet", "until the first release". Say it without the number, or add it to `src/docs.test.ts`.
 

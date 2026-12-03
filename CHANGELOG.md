@@ -4,6 +4,11 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
+## Unreleased
+
+- `docs/examples/signup-form.html` and `signup-form.css`: a sign-up form written to the rules, with its hover, focus, invalid and disabled states. A form narrower than 24rem stacks, with the button under the help line. The Guide's Build a component page builds it step by step. Before, the page showed the card only.
+- `docs/ADOPTING.md` names the colour families `color-foreground-*` and `color-background-*`. Before, it named `color-text-*` and `color-surface-*`, which no token has had since 1.0.0.
+
 ## 1.1.0
 
 - Framework pill colours. The framework picker reads `fw-<framework>-background` and `fw-<framework>-border` for Angular, React, Web Components, Blazor, Windows Forms and WPF (`angular`, `react`, `webcomponents`, `blazor`, `winforms`, `wpf`). The framework links row reads `fw-link-<framework>-background` for the first four, and `fw-link-border`. They are fixed hex values from the marketing site's design, not engine steps, so they match [www.infragistics.com](https://www.infragistics.com) exactly and a rebrand of ours never moves them. In the dark variant they read `ig-surface-raised` and `ig-gray-200`. Before, a framework pill used `color-background-card` and `color-border-default`.

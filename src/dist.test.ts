@@ -191,6 +191,39 @@ describe("docs/examples/card.html and card.css", () => {
   });
 });
 
+describe("docs/examples/signup-form.html and signup-form.css", () => {
+  const form = fs.readFileSync("docs/examples/signup-form.html", "utf8");
+  const formCss = fs.readFileSync("docs/examples/signup-form.css", "utf8");
+
+  it("marks the root element of each form with data-ig-scope", () => {
+    const roots = form.match(/<form [^>]*>/g) ?? [];
+    expect(roots).toHaveLength(3);
+    for (const root of roots) expect(root).toContain("data-ig-scope");
+  });
+
+  it("uses only type classes theme.css declares", () => {
+    const classes = [...form.matchAll(/\bigd-type-[\w-]+/g)].map((m) => m[0]);
+    expect(classes.length).toBeGreaterThan(0);
+    for (const c of classes)
+      expect(theme, c).toMatch(new RegExp(`\\.${c}\\s*[{,]`));
+  });
+
+  it("loads signup-form.css", () => {
+    expect(form).toContain('<link rel="stylesheet" href="signup-form.css">');
+  });
+
+  it("reads only custom properties the stylesheets declare", () => {
+    expect(undefinedVars(form, defined)).toEqual([]);
+    expect(undefinedVars(formCss, defined)).toEqual([]);
+  });
+
+  // Mirrored by FORM_SECTIONS in site/src/lib/design-system.ts.
+  it("splits its stylesheet into the four sections the guide prints", () => {
+    for (const title of ["Layout", "The field", "The button", "States"])
+      expect(formCss).toContain(`\n/* ${title} */\n`);
+  });
+});
+
 describe("dist/fonts.css", () => {
   it("points every @font-face at a file that ships in dist/fonts", () => {
     const urls = [...fonts.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);

@@ -1,0 +1,100 @@
+/* A sign-up form written to the rules of the design system, with its states. signup-form.html loads it; the guide prints it. */
+
+/* Layout */
+.signup {
+  /* The layout follows the form's own width, not the screen's. */
+  container-type: inline-size;
+  /* Widths, heights and offsets are not tokens. */
+  width: 100%;
+  max-width: 32rem;
+}
+
+.signup__layout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "label  label"
+    "field  button"
+    "help   help";
+  gap: var(--igd-space-gap-xs) var(--igd-space-gap-sm);
+}
+
+/* A narrow form stacks: the button moves under the help line. */
+@container (width < 24rem) {
+  .signup__layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "label" "field" "help" "button";
+  }
+}
+
+.signup__label {
+  grid-area: label;
+  color: var(--igd-color-foreground-default);
+}
+
+.signup__help,
+.signup__error {
+  grid-area: help;
+  margin: 0;
+}
+
+.signup__help {
+  color: var(--igd-color-foreground-subtle);
+}
+
+/* The field */
+.signup__input {
+  grid-area: field;
+  min-width: 0;
+  height: var(--igd-size-control-md);
+  padding: 0 var(--igd-space-inset-md);
+  border: var(--igd-border-width-default) solid var(--igd-color-border-control);
+  border-radius: var(--igd-radius-action);
+  background: var(--igd-color-background-page);
+  color: var(--igd-color-foreground-default);
+}
+
+.signup__input::placeholder {
+  color: var(--igd-color-foreground-subtle);
+}
+
+/* The button */
+.signup__button {
+  grid-area: button;
+  height: var(--igd-size-control-md);
+  padding: 0 var(--igd-space-inset-lg);
+  border: 0;
+  border-radius: var(--igd-radius-action);
+  background: var(--igd-color-background-action);
+  color: var(--igd-color-foreground-on-action);
+  cursor: pointer;
+}
+
+/* States */
+/* Hover changes the button's fill only. */
+.signup__button:hover:not(:disabled) {
+  background: var(--igd-color-background-action-hover);
+}
+
+/* Focus draws a ring outside the control; nothing inside it moves. */
+.signup__input:focus-visible,
+.signup__button:focus-visible {
+  outline: var(--igd-focus-ring-width) solid var(--igd-color-focus-ring);
+  outline-offset: var(--igd-focus-ring-offset);
+}
+
+/* Invalid after the person leaves the field, or when the page sets aria-invalid. */
+.signup__input:user-invalid,
+.signup__input[aria-invalid="true"] {
+  border-color: var(--igd-color-foreground-error);
+}
+
+.signup__error {
+  color: var(--igd-color-foreground-error);
+}
+
+.signup__input:disabled,
+.signup__button:disabled {
+  opacity: var(--igd-opacity-disabled);
+  cursor: not-allowed;
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign-up form: a component on the design system, with its states</title>
+<link rel="stylesheet" href="../../dist/tokens.css">
+<link rel="stylesheet" href="../../dist/theme.css">
+<link rel="stylesheet" href="signup-form.css">
+<style>
+/* The page only: space between the three forms. */
+body { display: grid; gap: var(--igd-space-gap-xl); }
+</style>
+</head>
+<body>
+
+<!-- The root element of the component carries data-ig-scope. -->
+<form class="signup" data-ig-scope id="default" action="#">
+  <div class="signup__layout">
+    <label class="signup__label igd-type-label-md" for="default-email">Email</label>
+    <input class="signup__input igd-type-body-md" id="default-email" type="email" name="email" placeholder="you@company.com" required aria-describedby="default-help">
+    <p class="signup__help igd-type-body-sm" id="default-help">One email a month. Unsubscribe at any time.</p>
+    <button class="signup__button igd-type-label-md" type="submit">Subscribe</button>
+  </div>
+</form>
+
+<!-- Invalid: aria-invalid on the field, and the message in place of the help text. -->
+<form class="signup" data-ig-scope id="invalid" action="#">
+  <div class="signup__layout">
+    <label class="signup__label igd-type-label-md" for="invalid-email">Email</label>
+    <input class="signup__input igd-type-body-md" id="invalid-email" type="email" name="email" value="you.company.com" required aria-invalid="true" aria-describedby="invalid-error">
+    <p class="signup__error igd-type-body-sm" id="invalid-error">An email address needs an @, such as you@company.com.</p>
+    <button class="signup__button igd-type-label-md" type="submit">Subscribe</button>
+  </div>
+</form>
+
+<!-- Disabled: the field and the button carry the disabled attribute. -->
+<form class="signup" data-ig-scope id="disabled" action="#">
+  <div class="signup__layout">
+    <label class="signup__label igd-type-label-md" for="disabled-email">Email</label>
+    <input class="signup__input igd-type-body-md" id="disabled-email" type="email" name="email" placeholder="you@company.com" disabled aria-describedby="disabled-help">
+    <p class="signup__help igd-type-body-sm" id="disabled-help">Sign-up opens on Monday.</p>
+    <button class="signup__button igd-type-label-md" type="submit" disabled>Subscribe</button>
+  </div>
+</form>
+
+</body>
+</html>
