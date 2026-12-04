@@ -132,9 +132,9 @@ Why: a name is written into every site that uses it, and a value is written once
 
 ### 7. A type style is named for its role, and the large ones are fluid
 
-- `src/spec.ts` lists 15 type styles. Each has a role name (`display-lg`, `title-sm`, `eyebrow`) and the engine slot that holds it.
+- `src/spec.ts` lists 16 type styles. Each has a role name (`display-lg`, `title-sm`, `eyebrow`) and the engine slot that holds it.
 - The class and variable names are in the README under Type. A role reads its engine slot: `--igd-type-title-sm-font-size: var(--ig-h6-font-size)`.
-- The engine has 13 type slots by default, and Ignite UI components read those 13. `body-xs` and `body-2xs` have none, so their variables hold the compiled values and no `--ig-` variable exists for them.
+- The engine has 13 type slots by default, and Ignite UI components read those 13. `body-xs`, `body-2xs` and `code` have none, so their variables hold the compiled values and no `--ig-` variable exists for them.
 - The heading slots are 52, 43, 23, 26, 18 and 16px from `h1` to `h6` in the default set, and 36, 24, 20, 18, 16, 14px in the `docs` set. In the default set `h4`, the stat number, is larger than `h3`, so an Ignite UI component that reads the slots as a heading scale gets those two out of order. The docs set, which is where Ignite UI components render today, descends.
 - Line height is unitless.
 - The four fluid roles are listed in the README under Type; each grows in a straight line between its two sizes. `TYPE_MIN` and `TYPE_FLUID_RANGE` in `src/spec.ts` hold the numbers; `src/fluid.ts` builds the `clamp()`.

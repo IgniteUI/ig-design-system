@@ -362,6 +362,7 @@ Each role has `--igd-type-<role>-font-family`, `-font-size`, `-font-weight`, `-l
 - `eyebrow`: 0.75rem, line height 1.5, weight 600; 0.625rem in the docs set. Eyebrows: ALL CAPS, in `color-foreground-action`. Engine slot `overline`.
 - `body-xs`: 0.8125rem, line height 1.5, weight 400; 0.8125rem in the docs set. Micro text: utility bar, legal copy, chips.
 - `body-2xs`: 0.6875rem, line height 1.4, weight 400; 0.8125rem in the docs set. Badge sublabels and nano meta labels (`color-foreground-faint`).
+- `code`: 0.875rem, line height 1.7143, weight 400; 0.875rem in the docs set. Code: inline code and code blocks, in `font-mono`.
 
 ## Declared in the stylesheets only
 

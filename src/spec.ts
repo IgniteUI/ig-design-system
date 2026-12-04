@@ -776,7 +776,7 @@ export const ENGINE_TYPE_SLOTS = [
   "caption",
   "overline",
 ];
-// name is the published role; slot is the engine slot that holds it, or a build-only key when the engine has none; was is the name docs/MIGRATION.md maps from.
+// name is the published role; slot is the engine slot that holds it, or a build-only key when the engine has none; was is the name docs/MIGRATION.md maps from, empty for a role added after 1.0.
 export type TypeRow = {
   slot: string;
   name: string;
@@ -990,6 +990,19 @@ export const TYPE: TypeRow[] = [
     usage: "Badge sublabels and nano meta labels (`color-foreground-faint`).",
     sample: "Fastest grid",
   },
+  {
+    slot: "code",
+    name: "code",
+    was: "",
+    family: "mono",
+    sizePx: 14,
+    line: 1.7143,
+    weight: 400,
+    tracking: "0",
+    transform: "none",
+    usage: "Code: inline code and code blocks, in `font-mono`.",
+    sample: "npm install ig-design-system",
+  },
 ];
 export type FamilyName = "display" | "body" | "mono";
 // The container widths, in px, between which a fluid type role grows from its minimum to its size in TYPE.
@@ -1033,6 +1046,7 @@ export const TYPE_SETS: Record<string, Record<string, TypeSetEntry>> = {
     },
     "body-xs": { sizePx: 13, line: 1.5385, weight: 400, tracking: "0.0231em" },
     "body-2xs": { sizePx: 13, line: 1.2308, weight: 600, tracking: "0.0115em" },
+    code: { sizePx: 14, line: 1.7143, weight: 400 },
   },
 };
 export const FAMILIES: Record<FamilyName, string> = {

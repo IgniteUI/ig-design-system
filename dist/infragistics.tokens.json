@@ -5866,6 +5866,22 @@
         "lineHeight": 1.4
       },
       "$description": "Badge sublabels and nano meta labels (`color-foreground-faint`)."
+    },
+    "type-code": {
+      "$value": {
+        "fontFamily": "{fontFamily.font-mono}",
+        "fontSize": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.7143
+      },
+      "$description": "Code: inline code and code blocks, in `font-mono`."
     }
   },
   "typography-docs": {
@@ -6093,6 +6109,21 @@
           "unit": "rem"
         },
         "lineHeight": 1.2308
+      }
+    },
+    "type-code": {
+      "$value": {
+        "fontFamily": "{fontFamily.font-mono}",
+        "fontSize": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.7143
       }
     }
   },
