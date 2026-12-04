@@ -4,7 +4,7 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
-## Unreleased
+## 1.2.0
 
 - A `code` type role: `--igd-type-code-*` and `.igd-type-code`, for inline code and code blocks. It is 14px with a 24px line height, weight 400, in `font-mono`, in both type sets. Before, each site gave code its own size ([#78](https://github.com/IgniteUI/ig-design-system/issues/78)).
 - `docs/examples/signup-form.html` and `signup-form.css`: a sign-up form written to the rules, with its hover, focus, invalid and disabled states. A form narrower than 24rem stacks, with the button under the help line. The Guide's Build a component page builds it step by step. Before, the page showed the card only.
