@@ -80,7 +80,7 @@ Semantic and component names in `tokens.json` and in the DTCG file carry no pref
 
 **Accent and dark palettes.** Five more palettes are built with the engine: pink, cyan, sky and teal for accent colours, and a dark palette for the dark variant and for the areas that stay dark in both variants. Their ramps are not published. A token that uses a step carries the colour itself (`--igd-tile-3: #e23b8f`), and its description names the step. The theme reads a few steps of each, so publishing the full ramps was not worth their size. They are still built, not typed in, because each colour in use is a step the engine solved for contrast, not a seed.
 
-The classes and keyframes the package defines follow the same rule: `.igd-type-display-lg` … `.igd-type-body-2xs` for the 15 type styles, `.igd-hide-below-md`, and the `igd-float` and `igd-app-shimmer` keyframes.
+The classes and keyframes the package defines follow the same rule: `.igd-type-display-lg` … `.igd-type-code` for the 16 type styles, `.igd-hide-below-md`, and the `igd-float` and `igd-app-shimmer` keyframes.
 
 **How to read a colour name.** `color-{property}-{job}-{emphasis}-{state}`, read as a sentence: `color-foreground-link-hover` is the foreground colour of a link, on hover. A component's own colour reads `{component}-{part}-{property}-{state}`: `badge-new-foreground`.
 
@@ -98,7 +98,7 @@ No semantic or component name carries a hue, with one exception, `window-dot-red
 
 **Why names say the job.** A name is written into every site that uses it; a value is written once, in this package. So a name says what the value is for, never how it looks: no hue, no shape (`radius-action`, not `radius-pill`), no material (`shadow-chip`, not `shadow-glass`), no `-alt`, no product name and no `primary` or `secondary`, which are the engine's family names (`color-foreground-default`, not `color-text-primary`). When the look changes, the value changes and every site keeps working. Two kinds of name use a position, because there the position is the role: a scale (`space-inset-lg`, `font-weight-bold`), where a component picks a step by need, and an ordered set (`tile-1` … `tile-8`), where a grid takes the colours in order. A hue appears only in the raw tier, where the name says what the value is. Use `color-background-action` for fills and `color-foreground-action` for anything drawn on a surface (links, outline labels, focus rings).
 
-**Type** has 15 styles, each named for its role. The class is `.igd-type-{role}` and its variables are `--igd-type-{role}-{property}`.
+**Type** has 16 styles, each named for its role. The class is `.igd-type-{role}` and its variables are `--igd-type-{role}-{property}`.
 
 | Role | Use |
 |---|---|
@@ -109,8 +109,9 @@ No semantic or component name carries a hue, with one exception, `window-dot-red
 | `body-lg`, `body-md`, `body-sm`, `body-xs`, `body-2xs` | Prose, UI text, captions, micro and nano text |
 | `label-lg`, `label-md` | Large and standard button and callout labels |
 | `eyebrow` | The uppercase line above a heading |
+| `code` | Inline code and code blocks, in the mono face |
 
-Thirteen roles read one of the engine's type slots (`--ig-h1-font-size`). `body-xs` and `body-2xs` have no engine slot and hold their own values. Line height is a unitless multiple of the font size, so it follows a font size that a site overrides.
+Thirteen roles read one of the engine's type slots (`--ig-h1-font-size`). `body-xs`, `body-2xs` and `code` have no engine slot and hold their own values. Line height is a unitless multiple of the font size, so it follows a font size that a site overrides.
 
 Four roles are fluid: `display-lg`, `display-md`, `display-sm` and `lead`. Each grows from a minimum in a 360px container to its full size in a 1280px one, and follows the nearest query container, or the viewport when it is in none.
 

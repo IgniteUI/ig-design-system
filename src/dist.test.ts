@@ -34,8 +34,8 @@ describe("dist/tokens.css", () => {
 });
 
 describe("dist/theme.css", () => {
-  it("declares a .igd-type-{role} class for each of the 15 type roles", () => {
-    expect(roles).toHaveLength(15);
+  it("declares a .igd-type-{role} class for each of the 16 type roles", () => {
+    expect(roles).toHaveLength(16);
     for (const role of roles)
       expect(theme, role).toMatch(new RegExp(`\\.igd-type-${role}\\s*[{,]`));
   });

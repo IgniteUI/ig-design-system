@@ -193,6 +193,7 @@ export const TYPE_USES: Record<string, string> = {
   "type-eyebrow": "A short uppercase label.",
   "type-body-xs": "Small print: legal copy, a chip.",
   "type-body-2xs": "The smallest label, such as the line under a badge.",
+  "type-code": "Code in a sentence or in a code block.",
 };
 
 /** The element each type role is meant for. A role of tokens.json that is missing here stops the build. */
@@ -212,6 +213,7 @@ export const TYPE_ELEMENTS: Record<string, string> = {
   "type-eyebrow": "p",
   "type-body-xs": "small",
   "type-body-2xs": "span",
+  "type-code": "code",
 };
 
 /** The radius and shadow roles the guide shows, each with the label of its button and its plain use. */

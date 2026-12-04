@@ -87,7 +87,7 @@ Emphasis: `strong` (more contrast than the default), `default` (the usual choice
 - Gradient: 8 tokens
 - Breakpoint: 4 tokens
 - Layer: 8 tokens
-- Type: 15 roles (`--igd-type-<role>-font-family`, `-font-size`, `-font-weight`, `-line-height`, `-letter-spacing`, `-text-transform`) and the classes `.igd-type-<role>`
+- Type: 16 roles (`--igd-type-<role>-font-family`, `-font-size`, `-font-weight`, `-line-height`, `-letter-spacing`, `-text-transform`) and the classes `.igd-type-<role>`
 
 ## Writing a component
 
