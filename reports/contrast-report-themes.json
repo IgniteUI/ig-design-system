@@ -471,6 +471,41 @@
   },
   {
    "fg": "color-foreground-heading",
+   "bg": "table-header-background",
+   "ratio": 15.91,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "tooltip-foreground",
+   "bg": "tooltip-background",
+   "ratio": 11.07,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "code-block-copy-foreground",
+   "bg": "code-block-copy-background-hover",
+   "ratio": 9.63,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "code-block-copy-foreground-hover",
+   "bg": "code-block-copy-background-hover",
+   "ratio": 3.2,
+   "min": 3,
+   "ok": true
+  },
+  {
+   "fg": "logo-foreground",
+   "bg": "color-background-page",
+   "ratio": 13.74,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-heading",
    "bg": "color-background-card",
    "ratio": 17.79,
    "min": 4.5,
@@ -1000,6 +1035,41 @@
    "fg": "color-foreground-control",
    "bg": "color-background-subtle",
    "ratio": 16.11,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "color-foreground-heading",
+   "bg": "table-header-background",
+   "ratio": 9.77,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "tooltip-foreground",
+   "bg": "tooltip-background",
+   "ratio": 11.07,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "code-block-copy-foreground",
+   "bg": "code-block-copy-background-hover",
+   "ratio": 9.63,
+   "min": 4.5,
+   "ok": true
+  },
+  {
+   "fg": "code-block-copy-foreground-hover",
+   "bg": "code-block-copy-background-hover",
+   "ratio": 3.2,
+   "min": 3,
+   "ok": true
+  },
+  {
+   "fg": "logo-foreground",
+   "bg": "color-background-page",
+   "ratio": 17.25,
    "min": 4.5,
    "ok": true
   },

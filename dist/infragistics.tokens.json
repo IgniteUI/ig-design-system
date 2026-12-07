@@ -1344,7 +1344,7 @@
     },
     "color-foreground-heading": {
       "$value": "{color.ig-gray-900}",
-      "$description": "Headings, h1 to h6. Contrast 17.79:1 on `color-background-page`."
+      "$description": "Headings, h1 to h6. Contrast 17.79:1 on `color-background-page`, 15.91:1 on `table-header-background`."
     },
     "color-foreground-default": {
       "$value": "{color.ig-gray-800}",
@@ -1630,6 +1630,70 @@
       },
       "$description": "The \"Detail\" column header on `color-background-inverse`. Contrast 12.73:1 on `color-background-inverse`."
     },
+    "table-header-background": {
+      "$value": "{color.ig-gray-100}",
+      "$description": "The header row of a content table, such as a table in a post. Its text is `color-foreground-heading`; even rows take `color-background-subtle`."
+    },
+    "tooltip-background": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8431,
+          0.8549,
+          0.8706
+        ],
+        "hex": "#d7dade"
+      },
+      "$description": "The fill of a tooltip, such as the package selector's. The same in both variants. Its text is `tooltip-foreground`."
+    },
+    "tooltip-foreground": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1098,
+          0.1412,
+          0.2078
+        ],
+        "hex": "#1c2435"
+      },
+      "$description": "Tooltip text, on `tooltip-background`. The same in both variants. Contrast 11.07:1 on `tooltip-background`."
+    },
+    "code-block-border": {
+      "$value": "{color.ig-info-800}",
+      "$description": "The edge of a code block. A code block is dark in both variants, so this colour does not change with the variant."
+    },
+    "code-block-copy-foreground": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8431,
+          0.8549,
+          0.8706
+        ],
+        "hex": "#d7dade"
+      },
+      "$description": "The copy button's icon on a code block, at rest. Contrast 9.63:1 on `code-block-copy-background-hover`."
+    },
+    "code-block-copy-foreground-hover": {
+      "$value": "{color.ig-primary-A400}",
+      "$description": "The copy button's icon on a code block, on hover, on `code-block-copy-background-hover`. Contrast 3.2:1 on `code-block-copy-background-hover`."
+    },
+    "code-block-copy-background-hover": {
+      "$value": "{color.ig-info-800}",
+      "$description": "The copy button's fill on a code block, on hover."
+    },
+    "logo-foreground": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1529,
+          0.149,
+          0.3725
+        ],
+        "hex": "#27265f"
+      },
+      "$description": "The wordmark of an inline SVG logo. A fixed colour, the ink of the logo files; near-white in the dark variant. Contrast 13.74:1 on `color-background-page`."
+    },
     "window-dot-red": {
       "$value": "{color.ig-error-300}",
       "$description": "BrowserFrame window dot."
@@ -1785,6 +1849,78 @@
         "hex": "#d3d6f7"
       },
       "$description": "WPF framework pill border."
+    },
+    "fw-angular-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8667,
+          0,
+          0.1922
+        ],
+        "hex": "#dd0031"
+      },
+      "$description": "Angular's brand colour, for a dot or small mark beside its name, such as a post's category. Never text."
+    },
+    "fw-react-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3804,
+          0.8549,
+          0.9843
+        ],
+        "hex": "#61dafb"
+      },
+      "$description": "React's brand colour, for a dot or small mark beside its name. Never text."
+    },
+    "fw-webcomponents-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8314,
+          0.9137,
+          0.2196
+        ],
+        "hex": "#d4e938"
+      },
+      "$description": "Web Components' brand colour, for a dot or small mark beside its name. Never text."
+    },
+    "fw-blazor-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3176,
+          0.1686,
+          0.8314
+        ],
+        "hex": "#512bd4"
+      },
+      "$description": "Blazor's brand colour, for a dot or small mark beside its name. Never text."
+    },
+    "fw-winforms-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0157,
+          0.3176,
+          0.9059
+        ],
+        "hex": "#0451e7"
+      },
+      "$description": "Windows Forms' brand colour, for a dot or small mark beside its name. Never text."
+    },
+    "fw-wpf-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.149,
+          0.1569,
+          0.3176
+        ],
+        "hex": "#262851"
+      },
+      "$description": "WPF's brand colour, for a dot or small mark beside its name. Never text."
     },
     "fw-link-angular-background": {
       "$value": {

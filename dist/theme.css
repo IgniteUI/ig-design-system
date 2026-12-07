@@ -715,6 +715,8 @@
   --igd-color-accent-ai: var(--ig-secondary-seed);
   --igd-color-background-action: var(--ig-primary-seed);
   --igd-rating-star: var(--ig-warn-200);
+  --igd-code-block-border: var(--ig-info-800);
+  --igd-code-block-copy-background-hover: var(--ig-info-800);
   --igd-window-dot-red: var(--ig-error-300);
   --igd-window-dot-amber: var(--ig-warn-200);
   --igd-window-dot-green: var(--ig-success-300);
@@ -774,6 +776,7 @@
   --igd-table-mark-yes-foreground: var(--ig-gray-700);
   --igd-table-mark-no-background: var(--ig-gray-100);
   --igd-table-mark-no-foreground: var(--ig-gray-600);
+  --igd-table-header-background: var(--ig-gray-100);
 }
 /* dark: the light grey and surface ramps are swapped for the engine's dark palette (palette() with a dark surface and a light grey).
    Every semantic name keeps its meaning. Brand fills keep the seed; text in a brand or status colour reads a lighter engine step; tints and hairlines switch through --igd-theme-dark. */
@@ -793,6 +796,7 @@
   --ig-surface-sunken: #080f21;
   --ig-surface-raised: #161f32;
   --ig-surface-overlay: #1d263a;
+  --igd-logo-foreground: var(--ig-gray-900);
   --igd-fw-angular-background: var(--ig-surface-raised);
   --igd-fw-angular-border: var(--ig-gray-200);
   --igd-fw-react-background: var(--ig-surface-raised);

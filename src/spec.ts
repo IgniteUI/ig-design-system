@@ -264,6 +264,38 @@ export const ALIAS: Record<string, AliasEntry> = {
     "ig-dark-gray-600",
     'The "Detail" column header on `color-background-inverse`.',
   ],
+  "table-header-background": [
+    "ig-gray-100",
+    "The header row of a content table, such as a table in a post. Its text is `color-foreground-heading`; even rows take `color-background-subtle`.",
+  ],
+  "tooltip-background": [
+    "ig-dark-gray-600",
+    "The fill of a tooltip, such as the package selector's. The same in both variants. Its text is `tooltip-foreground`.",
+  ],
+  "tooltip-foreground": [
+    "ig-dark-surface-200",
+    "Tooltip text, on `tooltip-background`. The same in both variants.",
+  ],
+  "code-block-border": [
+    "ig-info-800",
+    "The edge of a code block. A code block is dark in both variants, so this colour does not change with the variant.",
+  ],
+  "code-block-copy-foreground": [
+    "ig-dark-gray-600",
+    "The copy button's icon on a code block, at rest.",
+  ],
+  "code-block-copy-foreground-hover": [
+    "ig-primary-A400",
+    "The copy button's icon on a code block, on hover, on `code-block-copy-background-hover`.",
+  ],
+  "code-block-copy-background-hover": [
+    "ig-info-800",
+    "The copy button's fill on a code block, on hover.",
+  ],
+  "logo-foreground": [
+    "#27265f",
+    "The wordmark of an inline SVG logo. A fixed colour, the ink of the logo files; near-white in the dark variant.",
+  ],
   "window-dot-red": ["ig-error-300", "BrowserFrame window dot."],
   "window-dot-amber": ["ig-warn-200", "BrowserFrame window dot."],
   "window-dot-green": ["ig-success-300", "BrowserFrame window dot."],
@@ -286,6 +318,31 @@ export const ALIAS: Record<string, AliasEntry> = {
   "fw-winforms-border": ["#cfe0f7", "Windows Forms framework pill border."],
   "fw-wpf-background": ["#eef0fd", "WPF framework pill fill."],
   "fw-wpf-border": ["#d3d6f7", "WPF framework pill border."],
+  // framework marks: each framework's own brand colour, for a dot or a small mark beside its name
+  "fw-angular-accent": [
+    "#dd0031",
+    "Angular's brand colour, for a dot or small mark beside its name, such as a post's category. Never text.",
+  ],
+  "fw-react-accent": [
+    "#61dafb",
+    "React's brand colour, for a dot or small mark beside its name. Never text.",
+  ],
+  "fw-webcomponents-accent": [
+    "#d4e938",
+    "Web Components' brand colour, for a dot or small mark beside its name. Never text.",
+  ],
+  "fw-blazor-accent": [
+    "#512bd4",
+    "Blazor's brand colour, for a dot or small mark beside its name. Never text.",
+  ],
+  "fw-winforms-accent": [
+    "#0451e7",
+    "Windows Forms' brand colour, for a dot or small mark beside its name. Never text.",
+  ],
+  "fw-wpf-accent": [
+    "#262851",
+    "WPF's brand colour, for a dot or small mark beside its name. Never text.",
+  ],
   "fw-link-angular-background": [
     "#fff0fc",
     "Angular fill in the framework links row.",
@@ -344,6 +401,7 @@ export const ALIAS: Record<string, AliasEntry> = {
 // ---- dark variant: text token -> the engine step it reads under [data-theme="dark"] ---------------
 // Each is a lighter step of the family its alias in ALIAS names.
 export const DARK_STEP: Record<string, string> = {
+  "logo-foreground": "ig-gray-900",
   // Framework pills turn neutral in the dark variant, where the light brand tints would carry light text.
   "fw-angular-background": "ig-surface-raised",
   "fw-angular-border": "ig-gray-200",
@@ -1130,4 +1188,9 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ["color-foreground-error", "color-background-subtle"],
   ["color-focus-ring", "color-background-page", 3],
   ["color-foreground-control", "color-background-subtle"],
+  ["color-foreground-heading", "table-header-background"],
+  ["tooltip-foreground", "tooltip-background"],
+  ["code-block-copy-foreground", "code-block-copy-background-hover"],
+  ["code-block-copy-foreground-hover", "code-block-copy-background-hover", 3],
+  ["logo-foreground", "color-background-page"],
 ];
