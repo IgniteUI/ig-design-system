@@ -170,6 +170,14 @@
   --igd-table-header-sub-foreground: #9da5af;
   --igd-table-header-sub-foreground-highlighted: var(--igd-color-foreground-on-action);
   --igd-table-header-detail-foreground: #d7dade;
+  --igd-table-header-background: var(--ig-gray-100);
+  --igd-tooltip-background: #d7dade;
+  --igd-tooltip-foreground: #1c2435;
+  --igd-code-block-border: var(--ig-info-800);
+  --igd-code-block-copy-foreground: #d7dade;
+  --igd-code-block-copy-foreground-hover: var(--ig-primary-A400);
+  --igd-code-block-copy-background-hover: var(--ig-info-800);
+  --igd-logo-foreground: #27265f;
   --igd-window-dot-red: var(--ig-error-300);
   --igd-window-dot-amber: var(--ig-warn-200);
   --igd-window-dot-green: var(--ig-success-300);
@@ -185,6 +193,12 @@
   --igd-fw-winforms-border: #cfe0f7;
   --igd-fw-wpf-background: #eef0fd;
   --igd-fw-wpf-border: #d3d6f7;
+  --igd-fw-angular-accent: #dd0031;
+  --igd-fw-react-accent: #61dafb;
+  --igd-fw-webcomponents-accent: #d4e938;
+  --igd-fw-blazor-accent: #512bd4;
+  --igd-fw-winforms-accent: #0451e7;
+  --igd-fw-wpf-accent: #262851;
   --igd-fw-link-angular-background: #fff0fc;
   --igd-fw-link-react-background: #e9faff;
   --igd-fw-link-webcomponents-background: #eaf1d9;

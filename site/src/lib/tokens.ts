@@ -110,10 +110,13 @@ export type Job = (typeof JOBS)[number];
 const JOB_PATTERNS: [Job, RegExp][] = [
   [
     "Fill",
-    /^color-background-|-background$|^tile-\d+$|^window-dot-|^color-accent-/,
+    /^color-background-|-background(-(hover|active|selected|disabled))?$|^tile-\d+$|^window-dot-|^color-accent-|-accent$/,
   ],
   ["Line", /^color-border-|-border$|^color-focus-ring/],
-  ["Text", /^color-foreground-|-foreground$|^rating-star$/],
+  [
+    "Text",
+    /^color-foreground-|-foreground(-(hover|active|selected|disabled))?$|^rating-star$/,
+  ],
 ];
 
 /** The job of a colour token, from its name: a fill, a line (border or focus ring), or text and icons. */

@@ -4,6 +4,14 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
+## 1.3.0
+
+- Framework accents: `fw-<framework>-accent` for Angular, React, Web Components, Blazor, Windows Forms and WPF, each framework's own brand colour for a dot or a small mark beside its name, such as a post's category. Fixed hex values like the framework pill colours. Before, a site typed them.
+- `logo-foreground`: the wordmark of an inline SVG logo, `#27265f`, the ink of the logo files, and `ig-gray-900` in the dark variant. Before, `igniteui-astro-components` typed it.
+- `table-header-background`: the header row of a content table, `ig-gray-100`, darker than the even rows on `color-background-subtle`. Before, a site had one neutral fill for both, or typed a second.
+- `tooltip-background` and `tooltip-foreground`: a light tooltip with dark text, the same in both variants, 11.07:1. Before, `igniteui-astro-components` typed `#d2dbe8` and `#112031`.
+- Code block colours: `code-block-border`, `code-block-copy-foreground`, `code-block-copy-foreground-hover` and `code-block-copy-background-hover`, for a code block that is dark in both variants. Before, `igniteui-astro-components` typed them ([#79](https://github.com/IgniteUI/ig-design-system/issues/79)).
+
 ## 1.2.0
 
 - A `code` type role: `--igd-type-code-*` and `.igd-type-code`, for inline code and code blocks. It is 14px with a 24px line height, weight 400, in `font-mono`, in both type sets. Before, each site gave code its own size ([#78](https://github.com/IgniteUI/ig-design-system/issues/78)).
