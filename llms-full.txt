@@ -55,6 +55,10 @@
 - `--igd-color-border-subtle`: `{ig-gray-100}`. A quieter line: under the nav, around a catalog card. From the engine step `ig-gray-100`.
 - `--igd-color-border-control`: `{ig-gray-500}`. Border of a form control (input, checkbox) on light surfaces. 3:1 against the page, the WCAG 1.4.11 minimum. Contrast 4.94:1 on `color-background-page`. From the engine step `ig-gray-500`.
 - `--igd-color-border-action`: `{ig-primary-200}`. The border in the action colour: around a soft blue fill, an outline button, the release label. From the engine step `ig-primary-200`. Follows `color-background-action` in the browser.
+- `--igd-color-border-info`: `{ig-primary-200}`. Border around `color-background-info`, such as an info callout. From the engine step `ig-primary-200`. Follows `color-foreground-info` in the browser.
+- `--igd-color-border-success`: `{ig-success-100}`. Border around `color-background-success`, such as a success callout. From the engine step `ig-success-100`. Follows `color-foreground-success` in the browser.
+- `--igd-color-border-warning`: `{ig-warn-100}`. Border around `color-background-warning`, such as a warning callout. From the engine step `ig-warn-100`. Follows `color-foreground-warning` in the browser.
+- `--igd-color-border-error`: `{ig-error-100}`. Border around `color-background-error`, such as an error callout. From the engine step `ig-error-100`. Follows `color-foreground-error` in the browser.
 - `--igd-badge-bundle-background`: `{ig-secondary-50}`. Bundle badge fill (top-right of a ProductCard). From the engine step `ig-secondary-50`. Follows `badge-bundle-foreground` in the browser.
 - `--igd-badge-bundle-foreground`: `{ig-secondary-700}`. Bundle badge label on `badge-bundle-background`. Contrast 6.64:1 on `badge-bundle-background`. From the engine step `ig-secondary-700`.
 - `--igd-badge-new-foreground`: `{ig-success-600}`. New status badge label on `badge-new-background`. Contrast 7.35:1 on `color-background-page`. From the engine step `ig-success-600`.
@@ -106,14 +110,16 @@
 - `--igd-fw-link-webcomponents-background`: `#eaf1d9`. Web Components fill in the framework links row. From #eaf1d9, a fixed colour of another company's brand that does not follow the palette.
 - `--igd-fw-link-blazor-background`: `#ede7f8`. Blazor fill in the framework links row. From #ede7f8, a fixed colour of another company's brand that does not follow the palette.
 - `--igd-fw-link-border`: `#cbcbcb`. Border of every pill in the framework links row. From #cbcbcb, a fixed colour of another company's brand that does not follow the palette.
-- `--igd-tile-1`: `{ig-info-seed}`. Icon tile fill 1 of 8; a grid of icon tiles takes the fills in order. Now: CLI MCP on the AI toolchain row. Flat, never a gradient; white glyph. From the engine step `ig-info-seed`.
-- `--igd-tile-2`: `{ig-secondary-seed}`. Icon tile fill 2 of 8; a grid of icon tiles takes the fills in order. Now: Agent Skills on the AI toolchain row. From the engine step `ig-secondary-seed`.
-- `--igd-tile-3`: `#e23b8f`. Icon tile fill 3 of 8; a grid of icon tiles takes the fills in order. Now: Theming MCP on the AI toolchain row. From step 400 of the engine's pink palette, which the package does not publish.
-- `--igd-tile-4`: `{ig-success-400}`. Icon tile fill 4 of 8; a grid of icon tiles takes the fills in order. Now: AI Scaffolding on the AI toolchain row. From the engine step `ig-success-400`.
-- `--igd-tile-5`: `#39bfdc`. Icon tile fill 5 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From step 200 of the engine's cyan palette, which the package does not publish.
-- `--igd-tile-6`: `{ig-warn-200}`. Icon tile fill 6 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From the engine step `ig-warn-200`.
-- `--igd-tile-7`: `{ig-primary-seed}`. Icon tile fill 7 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From the engine step `ig-primary-seed`.
-- `--igd-tile-8`: `#0f172a`. Icon tile fill 8 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From step 500 of the engine's dark surface palette, which the package does not publish.
+- `--igd-tile-1`: `{ig-info-seed}`. Icon tile fill 1 of 10; a grid of icon tiles takes the fills in order. Now: CLI MCP on the AI toolchain row. Flat, never a gradient; white glyph. From the engine step `ig-info-seed`.
+- `--igd-tile-2`: `{ig-secondary-seed}`. Icon tile fill 2 of 10; a grid of icon tiles takes the fills in order. Now: Agent Skills on the AI toolchain row. From the engine step `ig-secondary-seed`.
+- `--igd-tile-3`: `#e23b8f`. Icon tile fill 3 of 10; a grid of icon tiles takes the fills in order. Now: Theming MCP on the AI toolchain row. From step 400 of the engine's pink palette, which the package does not publish.
+- `--igd-tile-4`: `{ig-success-400}`. Icon tile fill 4 of 10; a grid of icon tiles takes the fills in order. Now: AI Scaffolding on the AI toolchain row. From the engine step `ig-success-400`.
+- `--igd-tile-5`: `#39bfdc`. Icon tile fill 5 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From step 200 of the engine's cyan palette, which the package does not publish.
+- `--igd-tile-6`: `{ig-warn-200}`. Icon tile fill 6 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From the engine step `ig-warn-200`.
+- `--igd-tile-7`: `{ig-primary-seed}`. Icon tile fill 7 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From the engine step `ig-primary-seed`.
+- `--igd-tile-8`: `#0f172a`. Icon tile fill 8 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles. From step 500 of the engine's dark surface palette, which the package does not publish.
+- `--igd-tile-9`: `{ig-secondary-700}`. Icon tile fill 9 of 10; a grid of icon tiles takes the fills in order. Now: the Ignite UI CLI MCP category dot on the blog. From the engine step `ig-secondary-700`.
+- `--igd-tile-10`: `{ig-secondary-400}`. Icon tile fill 10 of 10; a grid of icon tiles takes the fills in order. Now: the AI Engineering category dot on the blog. From the engine step `ig-secondary-400`.
 - `--igd-release-strip-border`: `rgba(0,153,255,0.4)`. Border of emphasised cards and the release strip at rest. From `color-accent-brand` at 40%.
 - `--igd-release-strip-ring`: `rgba(0,153,255,0.12)`. Inner ring of the release strip at rest. From `color-accent-brand` at 12%.
 - `--igd-release-strip-ring-hover`: `rgba(0,153,255,0.25)`. Inner ring of the release strip on hover. From `color-accent-brand` at 25%.

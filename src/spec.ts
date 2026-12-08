@@ -198,6 +198,22 @@ export const ALIAS: Record<string, AliasEntry> = {
     "ig-primary-200",
     "The border in the action colour: around a soft blue fill, an outline button, the release label.",
   ],
+  "color-border-info": [
+    "ig-primary-200",
+    "Border around `color-background-info`, such as an info callout.",
+  ],
+  "color-border-success": [
+    "ig-success-100",
+    "Border around `color-background-success`, such as a success callout.",
+  ],
+  "color-border-warning": [
+    "ig-warn-100",
+    "Border around `color-background-warning`, such as a warning callout.",
+  ],
+  "color-border-error": [
+    "ig-error-100",
+    "Border around `color-background-error`, such as an error callout.",
+  ],
   // badges, tables
   "badge-bundle-background": [
     "ig-secondary-50",
@@ -366,35 +382,43 @@ export const ALIAS: Record<string, AliasEntry> = {
   // icon tiles
   "tile-1": [
     "ig-info-seed",
-    "Icon tile fill 1 of 8; a grid of icon tiles takes the fills in order. Now: CLI MCP on the AI toolchain row. Flat, never a gradient; white glyph.",
+    "Icon tile fill 1 of 10; a grid of icon tiles takes the fills in order. Now: CLI MCP on the AI toolchain row. Flat, never a gradient; white glyph.",
   ],
   "tile-2": [
     "ig-secondary-seed",
-    "Icon tile fill 2 of 8; a grid of icon tiles takes the fills in order. Now: Agent Skills on the AI toolchain row.",
+    "Icon tile fill 2 of 10; a grid of icon tiles takes the fills in order. Now: Agent Skills on the AI toolchain row.",
   ],
   "tile-3": [
     "ig-pink-400",
-    "Icon tile fill 3 of 8; a grid of icon tiles takes the fills in order. Now: Theming MCP on the AI toolchain row.",
+    "Icon tile fill 3 of 10; a grid of icon tiles takes the fills in order. Now: Theming MCP on the AI toolchain row.",
   ],
   "tile-4": [
     "ig-success-400",
-    "Icon tile fill 4 of 8; a grid of icon tiles takes the fills in order. Now: AI Scaffolding on the AI toolchain row.",
+    "Icon tile fill 4 of 10; a grid of icon tiles takes the fills in order. Now: AI Scaffolding on the AI toolchain row.",
   ],
   "tile-5": [
     "ig-cyan-200",
-    "Icon tile fill 5 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
+    "Icon tile fill 5 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
   ],
   "tile-6": [
     "ig-warn-200",
-    "Icon tile fill 6 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
+    "Icon tile fill 6 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
   ],
   "tile-7": [
     "ig-primary-seed",
-    "Icon tile fill 7 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
+    "Icon tile fill 7 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
   ],
   "tile-8": [
     "ig-dark-surface-500",
-    "Icon tile fill 8 of 8; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
+    "Icon tile fill 8 of 10; a grid of icon tiles takes the fills in order. Now: used when a grid has more than four tiles.",
+  ],
+  "tile-9": [
+    "ig-secondary-700",
+    "Icon tile fill 9 of 10; a grid of icon tiles takes the fills in order. Now: the Ignite UI CLI MCP category dot on the blog.",
+  ],
+  "tile-10": [
+    "ig-secondary-400",
+    "Icon tile fill 10 of 10; a grid of icon tiles takes the fills in order. Now: the AI Engineering category dot on the blog.",
   ],
 };
 

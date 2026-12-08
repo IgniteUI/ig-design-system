@@ -153,6 +153,10 @@
   --igd-color-border-subtle: var(--ig-gray-100);
   --igd-color-border-control: var(--ig-gray-500);
   --igd-color-border-action: var(--ig-primary-200);
+  --igd-color-border-info: var(--ig-primary-200);
+  --igd-color-border-success: var(--ig-success-100);
+  --igd-color-border-warning: var(--ig-warn-100);
+  --igd-color-border-error: var(--ig-error-100);
   --igd-badge-bundle-background: var(--ig-secondary-50);
   --igd-badge-bundle-foreground: var(--ig-secondary-700);
   --igd-badge-new-foreground: var(--ig-success-600);
@@ -212,6 +216,8 @@
   --igd-tile-6: var(--ig-warn-200);
   --igd-tile-7: var(--ig-primary-seed);
   --igd-tile-8: #0f172a;
+  --igd-tile-9: var(--ig-secondary-700);
+  --igd-tile-10: var(--ig-secondary-400);
   --igd-release-strip-border: rgba(0,153,255,0.4);
   --igd-release-strip-ring: rgba(0,153,255,0.12);
   --igd-release-strip-ring-hover: rgba(0,153,255,0.25);
