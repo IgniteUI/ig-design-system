@@ -35,6 +35,30 @@
     "kc": 0.236,
     "dh": 10.49
   },
+  "color-border-info": {
+    "base": "color-foreground-info",
+    "l": 0.881,
+    "kc": 0.2867,
+    "dh": 10.43
+  },
+  "color-border-success": {
+    "base": "color-foreground-success",
+    "l": 0.8283,
+    "kc": 1.5568,
+    "dh": -0.51
+  },
+  "color-border-warning": {
+    "base": "color-foreground-warning",
+    "l": 0.85,
+    "kc": 0.8551,
+    "dh": 0.19
+  },
+  "color-border-error": {
+    "base": "color-foreground-error",
+    "l": 0.8546,
+    "kc": 0.3797,
+    "dh": -0.06
+  },
   "color-accent-brand-hover": {
     "base": "color-accent-brand",
     "dl": -0.0722,

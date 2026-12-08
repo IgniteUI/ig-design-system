@@ -377,7 +377,7 @@ describe("the guide", () => {
     const part = html.match(/id="idea-names".*?id="colour"/s)?.[0] ?? "";
     expect(part).toContain("not the pill radius");
     expect(part).toContain("an ordered set");
-    expect(part).toContain("8 colours of product tiles");
+    expect(part).toContain("10 colours of product tiles");
     expect(part).not.toContain("<code");
     expect(page("tokens/")).toContain('href="/concepts/#idea-names"');
   });

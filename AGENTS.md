@@ -114,13 +114,13 @@ Why: nobody picks a state colour by hand, and a region can carry its own colours
 
 ### 6. Names carry a role, never a hue, a shape or a brand family
 
-- Semantic and component names have no colour word: `color-accent-brand`, `tile-1` … `tile-8`, `glow-inverse`. The exception is `window-dot-red`, `-amber` and `-green`, the three dots of a mock window.
+- Semantic and component names have no colour word: `color-accent-brand`, `tile-1` … `tile-10`, `glow-inverse`. The exception is `window-dot-red`, `-amber` and `-green`, the three dots of a mock window.
 - A name says what the value is for, not how it looks: no shape (`radius-action`, not `radius-pill`), no material (`shadow-chip`, not `shadow-glass`) and no vague `-alt` (`color-background-category-3`, not `color-surface-tint-alt`).
 - No semantic name uses `primary` or `secondary`, which are engine family names: `color-foreground-default` and `color-accent-brand`, not `color-text-primary` and `color-accent-primary`. `color-accent-brand` reads the info family; under the old name a reader expected the primary one.
-- A name does not carry a product or a page: a product is renamed or replaced more often than a colour changes. `tile-1` … `tile-8` are not named for the products they fill today.
+- A name does not carry a product or a page: a product is renamed or replaced more often than a colour changes. `tile-1` … `tile-10` are not named for the products they fill today.
 - Two kinds of name may be a position instead of a word, because the position is the role:
   - A scale: `space-inset-lg`, `size-icon-sm`, `font-weight-bold`, `breakpoint-md`. The step says how much, and a component picks a step by need.
-  - An ordered set: `tile-1` … `tile-8`. A grid of icon tiles takes them in order, so the fifth tile is `tile-5` whatever product it shows. Each token's note says where it is used now.
+  - An ordered set: `tile-1` … `tile-10`. A grid of icon tiles takes them in order, so the fifth tile is `tile-5` whatever product it shows. Each token's note says where it is used now.
 - A state colour stays in the family of its base (`stateFamilyErrors` in `src/derived.ts`); the build stops otherwise.
 - The `color-` category word stays on the semantic tier, so `color-border-default` cannot be mistaken for `border-width-default`.
 - Framework pills and marks are the one place the design system holds another company's brand colour. The `fw-*` tokens are fixed hex values in `src/spec.ts`, copied from the marketing site's design, so a rebrand of ours never moves them; in the dark variant the pill colours turn neutral and the `fw-*-accent` marks keep their colour. `logo-foreground` is the other fixed colour. Every other colour comes from the engine. A new fixed colour needs the owner's approval. Why: marketing wants the pills to match the live site exactly. The owner decided this on 2026-12-01, replacing the neutral-pill rule of 2026-11-26. The owner approved two more on 2026-12-07: the `fw-*-accent` marks, each framework's brand colour, and `logo-foreground`, the ink of the logo files.

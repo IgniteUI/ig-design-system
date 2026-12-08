@@ -4,6 +4,11 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
+## 1.4.0
+
+- `tile-9` and `tile-10`: two more tile fills, a dark violet (`ig-secondary-700`) and a light violet (`ig-secondary-400`). A dot that sits beside the framework marks can now be violet without matching Blazor or the AI accent. Before, the only violet was `color-accent-ai`.
+- Status borders: `color-border-info`, `color-border-success`, `color-border-warning` and `color-border-error`, the edge of a box on the matching `color-background-*` fill, such as a callout. Each follows its status colour, like `color-border-action` follows the action fill. Before, a site had `color-border-action` and `color-border-default` only, so a warning box lost its amber edge.
+
 ## 1.3.0
 
 - Framework accents: `fw-<framework>-accent` for Angular, React, Web Components, Blazor, Windows Forms and WPF, each framework's own brand colour for a dot or a small mark beside its name, such as a post's category. Fixed hex values like the framework pill colours. Before, a site typed them.

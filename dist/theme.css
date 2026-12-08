@@ -722,6 +722,8 @@
   --igd-window-dot-green: var(--ig-success-300);
   --igd-tile-4: var(--ig-success-400);
   --igd-tile-6: var(--ig-warn-200);
+  --igd-tile-9: var(--ig-secondary-700);
+  --igd-tile-10: var(--ig-secondary-400);
   /* state tokens: derived from their base. Override a base and its states follow. */
   --igd-color-background-action-hover: oklch(from var(--igd-color-background-action) calc(l + -0.0719) calc(c * 0.8229) calc(h + 0.07));
   --igd-color-foreground-link-hover: oklch(from var(--igd-color-foreground-action) calc(l + -0.0685) calc(c * 0.9384) calc(h + 0.06));
@@ -729,6 +731,10 @@
   --igd-color-background-tint: oklch(from var(--igd-color-background-action) calc((1 - var(--igd-theme-dark)) * 0.9717 + var(--igd-theme-dark) * 0.2368) calc(c * 0.0436 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + 17.61));
   --igd-color-background-tint-strong: oklch(from var(--igd-color-background-action) calc((1 - var(--igd-theme-dark)) * 0.9395 + var(--igd-theme-dark) * 0.2786) calc(c * 0.1176 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + 12.29));
   --igd-color-border-action: oklch(from var(--igd-color-background-action) calc((1 - var(--igd-theme-dark)) * 0.8810 + var(--igd-theme-dark) * 0.3547) calc(c * 0.2360 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + 10.49));
+  --igd-color-border-info: oklch(from var(--igd-color-foreground-info) calc((1 - var(--igd-theme-dark)) * 0.8810 + var(--igd-theme-dark) * 0.3547) calc(c * 0.2867 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + 10.43));
+  --igd-color-border-success: oklch(from var(--igd-color-foreground-success) calc((1 - var(--igd-theme-dark)) * 0.8283 + var(--igd-theme-dark) * 0.4200) calc(c * 1.5568 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + -0.51));
+  --igd-color-border-warning: oklch(from var(--igd-color-foreground-warning) calc((1 - var(--igd-theme-dark)) * 0.8500 + var(--igd-theme-dark) * 0.3949) calc(c * 0.8551 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + 0.19));
+  --igd-color-border-error: oklch(from var(--igd-color-foreground-error) calc((1 - var(--igd-theme-dark)) * 0.8546 + var(--igd-theme-dark) * 0.3890) calc(c * 0.3797 * (1 + 1.5 * var(--igd-theme-dark))) calc(h + -0.06));
   --igd-color-accent-brand-hover: oklch(from var(--igd-color-accent-brand) calc(l + -0.0722) calc(c * 0.8392) calc(h + 0.16));
   --igd-color-accent-brand-active: oklch(from var(--igd-color-accent-brand) calc(l + -0.1450) calc(c * 0.7697) calc(h + 0.25));
   --igd-color-foreground-link-inverse-hover: oklch(from var(--igd-color-foreground-link-inverse) calc(l + 0.0909) calc(c * 0.6634) calc(h + -0.39));
