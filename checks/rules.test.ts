@@ -17,23 +17,27 @@ const BREAKS: Record<(typeof CHECKS)[number]["id"], string> = {
   "palette-override": ".a { --ig-primary-500: red; }",
   "spacing-role": ".a { padding: var(--igd-space-md); }",
   "colour-literal": ".a { color: #1a5fff; }",
+  "px-unit": ".a { padding: 24px; }",
 };
+
+// Every rule on, as --strict and --px turn them on.
+const ALL = { strict: true, px: true };
 
 describe("the rules of the check command", () => {
   it.each(CHECKS.map((c) => [c.id, c]))(
-    "reports %s on a line that breaks it, and only with --strict when the rule says so",
+    "reports %s on a line that breaks it, and only with its option when it has one",
     (id, check) => {
-      const rules = (strict: boolean) =>
-        checkText(BREAKS[id], known, strict).map((f) => f.rule);
-      expect(rules(true)).toContain(id);
-      expect(rules(false).includes(id)).toBe(!check.strict);
+      const rules = (on: { strict?: boolean; px?: boolean }) =>
+        checkText(BREAKS[id], known, on).map((f) => f.rule);
+      expect(rules(ALL)).toContain(id);
+      expect(rules({}).includes(id)).toBe(check.flag === null);
     },
   );
 
   it("lists every rule the checker reports", () => {
     const reported = new Set(
       Object.values(BREAKS).flatMap((line) =>
-        checkText(line, known, true).map((f) => f.rule),
+        checkText(line, known, ALL).map((f) => f.rule),
       ),
     );
     expect([...reported].sort()).toEqual(CHECKS.map((c) => c.id).sort());
@@ -53,7 +57,10 @@ describe("what the check command does not report", () => {
     "passes %s",
     (_, { example, file }) => {
       if (file === "md") expect(SOURCES.test("README.md")).toBe(false);
-      else expect(checkText(example, known, true)).toEqual([]);
+      else
+        expect(
+          checkText(example, known, { ...ALL, file: `example.${file}` }),
+        ).toEqual([]);
     },
   );
 });

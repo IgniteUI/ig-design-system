@@ -12,7 +12,7 @@ const known = declaredNames(
 const inFile = (line: string) =>
   line.startsWith("<") || line.includes("{") ? line : `.a { ${line} }`;
 const findings = (line: string) =>
-  checkText(inFile(line), known, true).map((f) => f.rule);
+  checkText(inFile(line), known, { strict: true, px: true }).map((f) => f.rule);
 
 describe("the rules for code that uses the tokens", () => {
   it.each(RULES.map((r) => [r.title, r]))(

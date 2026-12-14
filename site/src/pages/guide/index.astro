@@ -84,7 +84,7 @@ const listOf = (items: string[]) =>
 
   <Section {...sections.check}>
     <p class="lead">
-      The command reports {listOf(CHECKS.filter((c) => !c.strict).map((c) => c.reports))}, and fails the build when
+      The command reports {listOf(CHECKS.filter((c) => !c.flag).map((c) => c.reports))}, and fails the build when
       it finds one. <a href={href("guide/rules/")}>Rules</a> lists what it reports and what it does not.
     </p>
     <CodeBlock code={checkCommand(packageName)} lang="sh" label="the check command" />

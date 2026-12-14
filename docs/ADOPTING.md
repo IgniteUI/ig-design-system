@@ -64,8 +64,9 @@ Run it on the site's source. It reports:
 - `palette-override`: a palette step that site code declares, such as --ig-primary-500
 - `spacing-role`: a raw spacing step on padding, a margin or a gap, where a spacing role belongs
 - `colour-literal`: a hex colour typed in by hand (only with `--strict`)
+- `px-unit`: a px length typed into a value, unless a px: comment on the line above says why (only with `--px`)
 
-`--ignore <text>` skips every path that contains the text.
+`--ignore <text>` skips every path that contains the text. `--px=astro,css` limits the px rule to those file types.
 
 In CI, a site calls the reusable workflow of this package:
 

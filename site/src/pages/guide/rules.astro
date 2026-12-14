@@ -12,12 +12,15 @@ const sections = [
   ...RULES.map((rule, i) => ({ id: ruleId(i), title: rule.title.replace(/\.$/, ""), sub: true })),
   { id: "unchecked", title: "What the check does not report" },
 ];
-// The rules the check command reports, by their number on the page; the strict ones apart.
+// The rules the check command reports, by their number on the page; the ones an option turns on apart.
 const numbered = RULES.map((rule, i) => ({ ...rule, number: i + 1 }));
-const strictOf = (rule: (typeof numbered)[number]) => CHECKS.find((c) => c.id === rule.check)?.strict;
+const flagOf = (rule: (typeof numbered)[number]) => CHECKS.find((c) => c.id === rule.check)?.flag ?? null;
 const checked = numbered.filter((r) => r.check);
-const strictOnly = checked.filter((r) => strictOf(r));
-const lenient = checked.filter((r) => !strictOf(r));
+const lenient = checked.filter((r) => !flagOf(r));
+const byFlag = [...new Set(checked.map(flagOf).filter((f) => f !== null))].map((flag) => ({
+  flag,
+  rules: checked.filter((r) => flagOf(r) === flag),
+}));
 const listOf = (items: (string | number)[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 const plural = (word: string, rules: { number: number }[]) =>
@@ -28,7 +31,7 @@ const plural = (word: string, rules: { number: number }[]) =>
   <h1>Rules</h1>
   <p class="intro">
     Each rule with an example of what to write and what not to. The check command reports{" "}
-    {plural("rule", lenient)}{strictOnly.length > 0 && <>, and {plural("rule", strictOnly)} with <code>--strict</code></>}.
+    {plural("rule", lenient)}{byFlag.map(({ flag, rules }, i) => <>{i === byFlag.length - 1 ? ", and " : ", "}{plural("rule", rules)} with <code>{flag}</code></>)}.
   </p>
 
   <Section id="rules" title="The rules">

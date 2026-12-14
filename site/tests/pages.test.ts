@@ -670,9 +670,9 @@ describe("the pages of the Guide", () => {
     );
   });
 
-  it("says which rules the check reports, with a space before the list", () => {
+  it("says which rules the check reports, and which option turns each optional one on", () => {
     expect(page("guide/rules/")).toMatch(
-      /The check command reports rules 1 and 2, and rules 3 and 4 with <code[^>]*>--strict<\/code>\./,
+      /The check command reports rules 1 and 2, rules 3 and 4 with <code[^>]*>--strict<\/code>, and rule 7 with <code[^>]*>--px<\/code>\./,
     );
   });
 

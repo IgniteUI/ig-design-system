@@ -4,6 +4,7 @@ import {
   colourLiterals,
   declaredNames,
   paletteOverrides,
+  pxLengths,
   rawPaletteReads,
   spacingRoles,
   unknownTokens,
@@ -186,9 +187,9 @@ describe("checkText", () => {
   it("leaves colour literals out unless strict", () => {
     const text = "a { color: #155dfc; }";
     expect(checkText(text, known)).toEqual([]);
-    expect(checkText(text, known, true).map((f) => f.rule)).toEqual([
-      "colour-literal",
-    ]);
+    expect(checkText(text, known, { strict: true }).map((f) => f.rule)).toEqual(
+      ["colour-literal"],
+    );
   });
 
   it("orders the findings by line", () => {
@@ -233,6 +234,123 @@ describe("declaredNames", () => {
     expect([...declaredNames(":root { --igd-a: 1; --ig-b: 2 }")]).toEqual([
       "--igd-a",
       "--ig-b",
+    ]);
+  });
+});
+
+describe("pxLengths", () => {
+  const messages = (text: string, file = "a.css") =>
+    pxLengths(text, file).map((f) => `${f.line}: ${f.message}`);
+
+  it("reports a px length and gives its rem value", () => {
+    expect(messages(".a { padding: 24px; }")).toEqual([
+      "1: 24px is typed in px. Write 1.5rem, or keep it with a /* px: <reason> */ comment on the line above.",
+    ]);
+  });
+
+  it("gives the em value in a media condition and the rem value in the rule inside it", () => {
+    expect(
+      messages("@media (min-width: 768px) { .a { gap: 8px } }").map((m) =>
+        m.replace(/, or keep.*/, ""),
+      ),
+    ).toEqual([
+      "1: 768px is typed in px. Write 48em",
+      "1: 8px is typed in px. Write 0.5rem",
+    ]);
+  });
+
+  it("reports a negative and a zero length, and suggests 0 for zero", () => {
+    expect(
+      messages(".a { margin: -4px 0px; }").map((m) =>
+        m.replace(/, or keep.*/, ""),
+      ),
+    ).toEqual([
+      "1: -4px is typed in px. Write -0.25rem",
+      "1: 0px is typed in px. Write 0",
+    ]);
+  });
+
+  it("keeps a px whose line above has a px: comment with a reason, in CSS, script and markup", () => {
+    expect(
+      pxLengths(
+        "/* px: a hairline stays one device pixel */\n.a { border: 1px solid; }",
+      ),
+    ).toEqual([]);
+    expect(
+      pxLengths(
+        "// px: the canvas is drawn in device pixels\nctx.lineWidth = '2px';",
+        "a.ts",
+      ),
+    ).toEqual([]);
+    expect(
+      pxLengths(
+        '<!-- px: matches the 1px grid of the image -->\n<img style="border: 1px solid">',
+        "a.html",
+      ),
+    ).toEqual([]);
+  });
+
+  it("reports a px: comment that gives no reason, once, on the comment's line", () => {
+    expect(
+      messages("/* px: */\n.a { border: 1px solid; outline: 2px solid; }"),
+    ).toEqual([
+      "1: This px: comment gives no reason. Say why the next line needs px, for example /* px: the sprite sheet is cut on a 24px grid */.",
+    ]);
+  });
+
+  it("keeps only the line right below the px: comment", () => {
+    expect(
+      pxLengths(
+        "/* px: hairline */\n.a { border: 1px solid; }\n.b { border: 1px solid; }",
+      ).map((f) => f.line),
+    ).toEqual([3]);
+  });
+
+  it("ignores px in comments, hex colours and file names", () => {
+    expect(
+      pxLengths(
+        "/* 24px */\n<!-- 10px -->\n.a { background: url(icon-24px.png); color: #24px1a; }",
+        "a.astro",
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves a px given to the Sass rem(), em() or px() alone, and reports one beside them", () => {
+    expect(
+      messages(
+        ".a { padding: rem(24px); margin: em(0.5px, 14px); top: calc(100% - 4px); }",
+        "a.scss",
+      ).map((m) => m.replace(/ is typed.*/, "")),
+    ).toEqual(["1: 4px"]);
+  });
+
+  it("reports a px inside rem() in a CSS file, where rem() is the remainder function", () => {
+    expect(
+      pxLengths(".a { width: rem(10px, 3px); }").map(
+        (f) => f.message.split(" ")[0],
+      ),
+    ).toEqual(["10px", "3px"]);
+  });
+
+  it("reads only style attributes and <style> blocks in MDX", () => {
+    const mdx =
+      "The banner is 87px tall.\n<div style={{ padding: '12px' }} />\n<p style=\"margin: 2px\">x</p>\n<style>{`.a { gap: 6px }`}</style>";
+    expect(
+      pxLengths(mdx, "a.mdx").map((f) => [f.line, f.message.split(" ")[0]]),
+    ).toEqual([
+      [2, "12px"],
+      [3, "2px"],
+      [4, "6px"],
+    ]);
+  });
+});
+
+describe("checkText with --px", () => {
+  it("reports px lengths only when px is on", () => {
+    const text = ".a { padding: 24px; }";
+    expect(checkText(text, known)).toEqual([]);
+    expect(checkText(text, known, { px: true }).map((f) => f.rule)).toEqual([
+      "px-unit",
     ]);
   });
 });

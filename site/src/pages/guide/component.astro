@@ -172,7 +172,7 @@ const listOf = (items: string[]) =>
 
   <Section {...sections.check}>
     <p class="lead">
-      Run the check on your source. It reports {listOf(CHECKS.filter((c) => !c.strict).map((c) => c.reports))}.{" "}
+      Run the check on your source. It reports {listOf(CHECKS.filter((c) => !c.flag).map((c) => c.reports))}.{" "}
       <a href={href("guide/rules/")}>Rules</a> lists what it reports and what it does not.
     </p>
     <CodeBlock code={checkCommand(packageName)} lang="sh" label="the check command" />

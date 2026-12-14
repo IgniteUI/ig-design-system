@@ -13,7 +13,7 @@ const theme = fs.readFileSync("dist/theme.css", "utf8");
 const workflow = fs.readFileSync(".github/workflows/check-site.yml", "utf8");
 
 const reports = (c: (typeof CHECKS)[number]) =>
-  `${c.reports}${c.strict ? " (only with `--strict`)" : ""}`;
+  `${c.reports}${c.flag ? ` (only with \`${c.flag}\`)` : ""}`;
 const px = (rem: string) => `${Number.parseFloat(rem) * 16}px`;
 const styles = tokens.type.groups.flatMap((g) => g.styles);
 const role = (name: string) => name.replace(/^type-/, "");

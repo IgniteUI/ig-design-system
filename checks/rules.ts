@@ -1,35 +1,45 @@
 // The rules of the check command. Its help, llms.txt, the site and the README table read this list.
 
-/** A rule the check command reports: its id, what it reports and whether it needs --strict. */
+/** A rule the check command reports: its id, what it reports and the option that turns it on, or null when it is always on. */
 export const CHECKS = [
   {
     id: "unknown-token",
     reports:
       "a var(--igd-*) that neither the design system nor the site declares",
-    strict: false,
+    flag: null,
   },
   {
     id: "raw-palette",
     reports: "a palette step that site code reads, such as var(--ig-gray-700)",
-    strict: false,
+    flag: null,
   },
   {
     id: "palette-override",
     reports: "a palette step that site code declares, such as --ig-primary-500",
-    strict: false,
+    flag: null,
   },
   {
     id: "spacing-role",
     reports:
       "a raw spacing step on padding, a margin or a gap, where a spacing role belongs",
-    strict: false,
+    flag: null,
   },
   {
     id: "colour-literal",
     reports: "a hex colour typed in by hand",
-    strict: true,
+    flag: "--strict",
   },
-] as const;
+  {
+    id: "px-unit",
+    reports:
+      "a px length typed into a value, unless a px: comment on the line above says why",
+    flag: "--px",
+  },
+] as const satisfies readonly {
+  id: string;
+  reports: string;
+  flag: "--strict" | "--px" | null;
+}[];
 
 export type CheckId = (typeof CHECKS)[number]["id"];
 
@@ -44,7 +54,7 @@ export const SOURCES =
 export const NOT_CHECKED: readonly {
   text: string;
   example: string;
-  file: "css" | "html" | "md";
+  file: "css" | "scss" | "html" | "md" | "mdx";
 }[] = [
   {
     text: "a `var()` with a fallback, which it reads as a hook a page may set; a typo in its name goes unreported",
@@ -58,7 +68,7 @@ export const NOT_CHECKED: readonly {
   },
   {
     text: "a design-system token set on an element",
-    example: ".a { --igd-space-md: 8px; }",
+    example: ".a { --igd-space-md: 0.5rem; }",
     file: "css",
   },
   {
@@ -70,6 +80,16 @@ export const NOT_CHECKED: readonly {
     text: "widths, heights and offsets, which are typed by hand",
     example: ".a { max-width: var(--igd-space-6xl); }",
     file: "css",
+  },
+  {
+    text: "a px length given to the Sass `rem()`, `em()` or `px()` of igniteui-theming, which compile to rem or em",
+    example: ".a { padding: rem(24px); letter-spacing: em(0.5px, 14px); }",
+    file: "scss",
+  },
+  {
+    text: "a px length in the prose of an MDX file; only its `style` attributes and `<style>` blocks are read",
+    example: "The banner is 87px tall.",
+    file: "mdx",
   },
   {
     text: "Markdown files",

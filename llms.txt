@@ -32,8 +32,9 @@ A documentation site puts `data-igd-type="docs"` on `<html>` for the smaller typ
 2. **Say what a space is.** Padding, a vertical margin and a gap or an inline margin each have their own sizes. Naming the kind of space lets padding and gaps be tuned apart later. Write `padding: var(--igd-space-inset-md);`, not `padding: var(--igd-space-md);`. The check reports it as `spacing-role`.
 3. **Never type a colour.** Not even one that looks right. When no colour fits, say which one is missing. Write `color: var(--igd-color-foreground-action);`, not `color: #1a5fff;`. The check reports it as `colour-literal`, only with `--strict`.
 4. **Use one name for both variants of the theme.** A colour already has a light and a dark value and switches by itself. Do not write the light and the dark variant by hand. Write `background: var(--igd-color-background-card);`, not `background: light-dark(#fff, #1c1c1c);`. The check reports it as `colour-literal`, only with `--strict`.
-5. **Resize with a dial, never inside a component.** A dial on the page or on one region makes everything in it denser, rounder or flatter at once. A component never changes a size step itself. Write `<section style="--ig-spacing: 0.5">`, not `.card { --igd-space-md: 8px; }`. The check does not report it.
+5. **Resize with a dial, never inside a component.** A dial on the page or on one region makes everything in it denser, rounder or flatter at once. A component never changes a size step itself. Write `<section style="--ig-spacing: 0.5">`, not `.card { --igd-space-md: 0.5rem; }`. The check does not report it.
 6. **Widths and heights are yours to type.** They belong to the layout, not to the design system. Do not borrow a spacing step for a size. Write `max-width: 24rem;`, not `max-width: var(--igd-space-6xl);`. The check does not report it.
+7. **Size in rem, never in px.** A px size ignores the text size a reader sets in the browser; rem follows it. Divide px by 16 for rem, and use em in media queries. A hairline reads `var(--igd-border-width-default)`. A px that has to stay, such as an offset into a sprite sheet, carries a `/* px: <reason> */` comment on the line above. Write `padding: 1.5rem;`, not `padding: 24px;`. The check reports it as `px-unit`, only with `--px`.
 
 Also:
 
@@ -53,6 +54,7 @@ Run `npx ig-design-system check src`. It exits with 1 when it finds:
 - `palette-override`: a palette step that site code declares, such as --ig-primary-500
 - `spacing-role`: a raw spacing step on padding, a margin or a gap, where a spacing role belongs
 - `colour-literal`: a hex colour typed in by hand (only with `--strict`)
+- `px-unit`: a px length typed into a value, unless a px: comment on the line above says why (only with `--px`)
 
 `--ignore <text>` skips every path that contains the text. The check does not report:
 
@@ -61,6 +63,8 @@ Run `npx ig-design-system check src`. It exits with 1 when it finds:
 - a design-system token set on an element
 - a raw spacing step inside an HTML `style` attribute
 - widths, heights and offsets, which are typed by hand
+- a px length given to the Sass `rem()`, `em()` or `px()` of igniteui-theming, which compile to rem or em
+- a px length in the prose of an MDX file; only its `style` attributes and `<style>` blocks are read
 - Markdown files
 
 ## How to read a colour name

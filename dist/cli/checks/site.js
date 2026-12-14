@@ -66,11 +66,99 @@ export const colourLiterals = (text) => {
         message: `${m[0]} is typed in. Use a colour token.`,
     }));
 };
+// A number with the px unit, not part of a name, a hex colour or a file name such as icon-24px.png.
+const PX_LENGTH = /(?<![\w#.-])(-?(?:\d+\.?\d*|\.\d+))px(?![\w-]|\.[a-z])/gi;
+// A comment that keeps the px on the next line: px: and the reason, in CSS, script or markup.
+const PX_REASON = /(?:\/\*|\/\/|<!--)\s*px:\s*(.*?)\s*(?:\*\/|-->)?\s*\}?\s*$/;
+// A media or container condition, where em follows the reader's text size.
+const MEDIA = /@media|@container|matchMedia|\(\s*(?:min|max)-(?:width|height)\s*:/;
+// The Sass functions of igniteui-theming that turn px into rem or em.
+const SASS_UNIT_CALL = /(?<![\w.$-])(?:rem|em|px)$/;
+/** Blanks HTML comments and keeps the line numbers. */
+const withoutMarkupComments = (text) => text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
+/** Blanks everything of an MDX file but its `style` attributes and `<style>` blocks, and keeps the line numbers. */
+const mdxStyles = (text) => {
+    const keep = new Array(text.length).fill(false);
+    const mark = (start, end) => keep.fill(true, start, end);
+    for (const m of text.matchAll(/<style\b[\s\S]*?<\/style>|style="[^"]*"|style='[^']*'/g))
+        mark(m.index, m.index + m[0].length);
+    for (const m of text.matchAll(/style=\{\{/g)) {
+        let depth = 0;
+        let i = m.index + "style=".length;
+        for (; i < text.length; i++) {
+            if (text[i] === "{")
+                depth++;
+            else if (text[i] === "}" && --depth === 0)
+                break;
+        }
+        mark(m.index, i + 1);
+    }
+    return [...text].map((c, i) => (keep[i] || c === "\n" ? c : " ")).join("");
+};
+/** Whether `index` sits inside a call of rem(), em() or px(). */
+const insideSassUnitCall = (text, index) => {
+    let depth = 0;
+    for (let i = index - 1; i >= 0 && text[i] !== ";" && text[i] !== "{"; i--) {
+        if (text[i] === ")")
+            depth++;
+        else if (text[i] === "(" && depth-- === 0)
+            return SASS_UNIT_CALL.test(text.slice(0, i));
+    }
+    return false;
+};
+const round = (n) => String(Number(n.toFixed(4)));
+/**
+ * A px length typed into a value. `file` is the path or name of the file the text comes from: in Sass, a px given to
+ * rem(), em() or px() is left alone, and in MDX only `style` attributes and `<style>` blocks are read.
+ */
+export const pxLengths = (text, file = "") => {
+    const sass = /\.(scss|sass)$/.test(file);
+    let clean = withoutMarkupComments(withoutComments(text));
+    if (file.endsWith(".mdx"))
+        clean = mdxStyles(clean);
+    const rawLines = text.split("\n");
+    const findings = [];
+    const emptyReasons = new Set();
+    for (const m of clean.matchAll(PX_LENGTH)) {
+        if (sass && insideSassUnitCall(clean, m.index))
+            continue;
+        const line = lineOf(clean, m.index);
+        const reason = rawLines[line - 2]?.match(PX_REASON);
+        if (reason?.[1])
+            continue;
+        if (reason) {
+            if (!emptyReasons.has(line - 1))
+                findings.push({
+                    line: line - 1,
+                    rule: "px-unit",
+                    message: "This px: comment gives no reason. Say why the next line needs px, for example /* px: the sprite sheet is cut on a 24px grid */.",
+                });
+            emptyReasons.add(line - 1);
+            continue;
+        }
+        const n = Number(m[1]);
+        // The condition or declaration the number sits in: the line since its last { or }.
+        const lineStart = clean.lastIndexOf("\n", m.index) + 1;
+        const context = clean.slice(lineStart, m.index).split(/[{}]/).at(-1) ?? "";
+        const fix = n === 0
+            ? "0"
+            : MEDIA.test(context)
+                ? `${round(n / 16)}em`
+                : `${round(n / 16)}rem`;
+        findings.push({
+            line,
+            rule: "px-unit",
+            message: `${m[0]} is typed in px. Write ${fix}, or keep it with a /* px: <reason> */ comment on the line above.`,
+        });
+    }
+    return findings;
+};
 /** Every finding in one file. `known` holds the names the design system and the site declare. */
-export const checkText = (text, known, strict = false) => [
+export const checkText = (text, known, { strict = false, px = false, file = "" } = {}) => [
     ...unknownTokens(text, known),
     ...rawPaletteReads(text),
     ...paletteOverrides(text),
     ...spacingRoles(text, known),
     ...(strict ? colourLiterals(text) : []),
+    ...(px ? pxLengths(text, file) : []),
 ].sort((a, b) => a.line - b.line);

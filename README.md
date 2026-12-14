@@ -194,6 +194,7 @@ The package ships the `ig-design-system` command, which checks a site's own sour
 ```sh
 npx ig-design-system check src
 npx ig-design-system check src --ignore src/vendor --strict
+npx ig-design-system check src --px=astro,css
 ```
 
 | Rule | What it reports |
@@ -203,6 +204,14 @@ npx ig-design-system check src --ignore src/vendor --strict
 | `palette-override` | a palette step that site code declares, such as --ig-primary-500 |
 | `spacing-role` | a raw spacing step on padding, a margin or a gap, where a spacing role belongs |
 | `colour-literal` | a hex colour typed in by hand (only with `--strict`) |
+| `px-unit` | a px length typed into a value, unless a px: comment on the line above says why (only with `--px`) |
+
+`--px` reads every file; `--px=astro,css` (or `--px astro,css`) reads only those file types, while the other rules still read every file. A px stays when the line directly above it carries a comment that starts with `px:` and gives the reason:
+
+```css
+/* px: the sprite sheet is cut on a 24px grid */
+background-position: -24px 0;
+```
 
 The command exits non-zero when it finds something. It does not report:
 
@@ -211,6 +220,8 @@ The command exits non-zero when it finds something. It does not report:
 - a design-system token set on an element
 - a raw spacing step inside an HTML `style` attribute
 - widths, heights and offsets, which are typed by hand
+- a px length given to the Sass `rem()`, `em()` or `px()` of igniteui-theming, which compile to rem or em
+- a px length in the prose of an MDX file; only its `style` attributes and `<style>` blocks are read
 - Markdown files
 
 `checks/rules.ts` holds both lists. The command's `--help`, `llms.txt` and the Guide's Rules page print them from there, and a test fails when this table and list differ from it.
@@ -225,7 +236,7 @@ jobs:
       paths: src
 ```
 
-The workflow takes `paths`, `ignore`, `strict`, `working-directory` and `node-version`, and installs the site's dependencies with `npm ci`, so the site needs a `package-lock.json`.
+The workflow takes `paths`, `ignore`, `strict`, `px` (`all`, or file types such as `astro,css`), `working-directory` and `node-version`, and installs the site's dependencies with `npm ci`, so the site needs a `package-lock.json`.
 
 ## Repository layout
 

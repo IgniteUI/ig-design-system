@@ -22,6 +22,10 @@ on:
         description: Also report hex colours typed in by hand.
         type: boolean
         default: false
+      px:
+        description: Also report px lengths. all reads every file; file types separated by commas, such as astro,css, read only those.
+        type: string
+        default: ''
       working-directory:
         description: The directory that holds the site's package.json.
         type: string
@@ -54,8 +58,10 @@ jobs:
           PATHS: ${{ inputs.paths }}
           IGNORE: ${{ inputs.ignore }}
           STRICT: ${{ inputs.strict }}
+          PX: ${{ inputs.px }}
         run: |
           args=()
           for p in $IGNORE; do args+=(--ignore "$p"); done
           if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+          if [ "$PX" = "all" ]; then args+=(--px); elif [ -n "$PX" ]; then args+=("--px=$PX"); fi
           npx --no-install ig-design-system check $PATHS "${args[@]}"

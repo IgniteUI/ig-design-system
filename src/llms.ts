@@ -70,7 +70,7 @@ export const llmsTxt = (
   const rules = RULES.map((r, i) => {
     const check = CHECKS.find((c) => c.id === r.check);
     const reported = check
-      ? `The check reports it as \`${check.id}\`${check.strict ? ", only with `--strict`" : ""}.`
+      ? `The check reports it as \`${check.id}\`${check.flag ? `, only with \`${check.flag}\`` : ""}.`
       : "The check does not report it.";
     return `${i + 1}. **${r.title}** ${r.why} Write ${code(r.good)}, not ${code(r.bad)}. ${reported}`;
   }).join("\n");
@@ -120,7 +120,7 @@ Also:
 
 Run \`${checkCommand(pkg.name)}\`. It exits with 1 when it finds:
 
-${CHECKS.map((c) => `- \`${c.id}\`: ${c.reports}${c.strict ? " (only with `--strict`)" : ""}`).join("\n")}
+${CHECKS.map((c) => `- \`${c.id}\`: ${c.reports}${c.flag ? ` (only with \`${c.flag}\`)` : ""}`).join("\n")}
 
 \`--ignore <text>\` skips every path that contains the text. The check does not report:
 

@@ -38,6 +38,15 @@ beforeAll(() => {
   rule("role.css", "a { margin-inline-start: var(--igd-space-md); }\n");
   rule("nostep.css", "a { padding: var(--igd-space-6xl); }\n");
   rule("nextline.css", "a {\n  color:\n    #155dfc;\n}\n");
+  fs.mkdirSync(path.join(dir, "px"));
+  const px = (file: string, text: string) =>
+    fs.writeFileSync(path.join(dir, "px", file), text);
+  px("size.css", ".a { padding: 24px; }\n");
+  px("size.astro", '<div style="margin: 8px"></div>\n');
+  px(
+    "size.ts",
+    'export const style = { "--ig-primary-500": "red", width: "12px" };\n',
+  );
   rule(
     "url.css",
     "a { background:url(//cdn.test/image); color:var(--igd-typo); }\n",
@@ -100,6 +109,39 @@ describe("ig-design-system check", () => {
     expect(r.out).toContain("nextline.css:3  colour-literal: #155dfc");
   });
 
+  it("reports a px length only with --px, with its rem value", () => {
+    expect(run("check", "px/size.css").code).toBe(0);
+    const r = run("check", "px/size.css", "--px");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(
+      "size.css:1  px-unit: 24px is typed in px. Write 1.5rem",
+    );
+  });
+
+  it("limits --px to the file types it names, while the other rules read every file", () => {
+    const r = run("check", "px", "--px=astro,css");
+    expect(r.out).toContain("size.css:1  px-unit: 24px");
+    expect(r.out).toContain("size.astro:1  px-unit: 8px");
+    expect(r.out).not.toContain("size.ts:1  px-unit");
+    expect(r.out).toContain("size.ts:1  palette-override:");
+  });
+
+  it("reads a list of file types after --px as its value, and a directory there as a path", () => {
+    const list = run("check", "px", "--px", "css");
+    expect(list.out).toContain("size.css:1  px-unit:");
+    expect(list.out).not.toContain("size.astro:1  px-unit:");
+    const dirAfter = run("check", "--px", "px");
+    expect(dirAfter.out).toContain("size.ts:1  px-unit: 12px");
+  });
+
+  it("rejects a --px value that is not a file type the command reads, and lists the valid ones", () => {
+    const r = run("check", "px", "--px=astro,txt");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(
+      '--px takes file types the command reads: css, scss, sass, astro, jsx, tsx, ts, js, mjs, html, vue, svelte, mdx. Got "astro,txt".',
+    );
+  });
+
   it("fails when no source file is found, so a wrong path cannot pass", () => {
     const r = run("check", "empty");
     expect(r.code).toBe(1);
@@ -120,7 +162,7 @@ describe("ig-design-system check", () => {
     const r = run("check", "src", "--fast");
     expect(r.code).toBe(1);
     expect(r.out).toContain(
-      "Unknown option --fast. Valid options: --ignore, --strict, --help.",
+      "Unknown option --fast. Valid options: --ignore, --strict, --px, --help.",
     );
   });
 
