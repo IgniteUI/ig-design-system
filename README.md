@@ -8,7 +8,7 @@ One source for the look of infragistics.com: colours, type, spacing, roundness a
 npm install ig-design-system
 ```
 
-The stylesheets and the token data a site loads are in `dist/`. The package has no dependencies. There is no framework code in it, so any site can use it, whatever it is built with.
+The stylesheets and the token data a site loads are in `dist/`. The package has no dependencies; the stylelint config names its tools as optional peers. There is no framework code in it, so any site can use it, whatever it is built with.
 
 | File | What it is |
 |---|---|
@@ -19,6 +19,7 @@ The stylesheets and the token data a site loads are in `dist/`. The package has 
 | `llms.txt`, `llms-full.txt` | For AI agents: the rules for code that uses the tokens, and every token with its value and use, plus the custom properties only the stylesheets declare. Generated on every build. Importable as `ig-design-system/llms.txt` and `ig-design-system/llms-full.txt`. |
 | `CHANGELOG.md`, `docs/ADOPTING.md`, `docs/MIGRATION.md`, `docs/examples/` | Shipped beside `dist/`, because `llms.txt` links to them. `docs/examples/` holds two components written to the rules: a card (`card.html` and its stylesheet `card.css`) and a sign-up form with its states (`signup-form.html` and `signup-form.css`). `AGENTS.md`, the guide to working in this repository, is not shipped: an agent in a site reads `llms.txt`. |
 | `dist/cli/` | The compiled `ig-design-system` command. |
+| `stylelint.js` | A stylelint config that reports sizes typed in px. Importable as `ig-design-system/stylelint`; the site installs `stylelint`, and `postcss-html` and `postcss-scss` for Astro, HTML and SCSS files. |
 | `dist/tokens.json` | The token source: names, values, what each token is for, and where each colour comes from (`source`: an engine step, a palette step the package does not publish, another token, another token at an opacity, or the engine's adaptive contrast). |
 | `dist/infragistics.tokens.json` | The same tokens in the Design Tokens Community Group format (2025.10), for design tools and native platforms. It holds the light variant only: `tokens.json` records the light values, and `theme.css` works out the dark variant in the browser. Tokens the format cannot express are listed under its `com.infragistics.css-only` extension. |
 | `dist/fonts/` | Plus Jakarta Sans, DM Sans and JetBrains Mono (variable, Latin), each with its SIL Open Font License. |
@@ -226,6 +227,32 @@ jobs:
 ```
 
 The workflow takes `paths`, `ignore`, `strict`, `working-directory` and `node-version`, and installs the site's dependencies with `npm ci`, so the site needs a `package-lock.json`.
+
+### Linting sizes
+
+Sizes are written in rem, and in em in a media query, so they follow the text size a reader sets in the browser. The package ships a stylelint config that reports every px:
+
+```js
+// stylelint.config.mjs
+export default { extends: ["ig-design-system/stylelint"] };
+```
+
+```sh
+npm install -D stylelint postcss-html postcss-scss
+npx stylelint "src/**/*.{css,scss,astro}"
+```
+
+- It reads CSS, SCSS, and the `<style>` blocks and `style` attributes of Astro, HTML, Vue and Svelte files.
+- A px stays when its disable comment gives the reason after `--`. A disable comment with no reason is reported.
+
+  ```css
+  /* stylelint-disable-next-line unit-disallowed-list -- the sprite sheet is cut on a 24px grid */
+  background-position: -24px 0;
+  ```
+
+- In SCSS, a px given to the `rem()` or `em()` of igniteui-theming passes, because they compile to rem or em. `px()` is reported, because it compiles to px.
+- A hairline reads `var(--igd-border-width-default)`, which is `0.0625rem`.
+- stylelint does not read styles written from script, such as `el.style.cssText`. Move them into a stylesheet as classes.
 
 ## Repository layout
 

@@ -58,7 +58,7 @@ export const NOT_CHECKED: readonly {
   },
   {
     text: "a design-system token set on an element",
-    example: ".a { --igd-space-md: 8px; }",
+    example: ".a { --igd-space-md: 0.5rem; }",
     file: "css",
   },
   {

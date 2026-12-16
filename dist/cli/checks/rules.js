@@ -46,7 +46,7 @@ export const NOT_CHECKED = [
     },
     {
         text: "a design-system token set on an element",
-        example: ".a { --igd-space-md: 8px; }",
+        example: ".a { --igd-space-md: 0.5rem; }",
         file: "css",
     },
     {
