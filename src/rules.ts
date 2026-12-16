@@ -44,12 +44,18 @@ export const RULES: readonly {
     title: "Resize with a dial, never inside a component.",
     why: "A dial on the page or on one region makes everything in it denser, rounder or flatter at once. A component never changes a size step itself.",
     good: '<section style="--ig-spacing: 0.5">',
-    bad: ".card { --igd-space-md: 8px; }",
+    bad: ".card { --igd-space-md: 0.5rem; }",
   },
   {
     title: "Widths and heights are yours to type.",
     why: "They belong to the layout, not to the design system. Do not borrow a spacing step for a size.",
     good: "max-width: 24rem;",
     bad: "max-width: var(--igd-space-6xl);",
+  },
+  {
+    title: "Size in rem, never in px.",
+    why: "A px size ignores the text size a reader sets in the browser; rem follows it. Divide px by 16 for rem, and use em in media queries. A hairline reads `var(--igd-border-width-default)`. The stylelint config `ig-design-system/stylelint` reports px; a px that has to stay gives its reason in the disable comment.",
+    good: "padding: 1.5rem;",
+    bad: "padding: 24px;",
   },
 ];

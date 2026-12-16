@@ -26,6 +26,7 @@
   },
   "files": [
     "dist",
+    "stylelint.js",
     "llms.txt",
     "llms-full.txt",
     "CHANGELOG.md",
@@ -48,6 +49,7 @@
     "./tokens.dtcg.json": "./dist/infragistics.tokens.json",
     "./llms.txt": "./llms.txt",
     "./llms-full.txt": "./llms-full.txt",
+    "./stylelint": "./stylelint.js",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -73,8 +75,27 @@
     "@types/node": "^22.20.5",
     "igniteui-theming": "^30.3.0",
     "playwright": "1.63.0",
+    "postcss-html": "^2.0.1",
+    "postcss-scss": "^4.0.9",
     "sass": "^1.108.1",
+    "stylelint": "^18.2.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "postcss-html": "^2.0.1",
+    "postcss-scss": "^4.0.9",
+    "stylelint": "^18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "postcss-html": {
+      "optional": true
+    },
+    "postcss-scss": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    }
   }
 }

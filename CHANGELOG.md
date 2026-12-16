@@ -4,6 +4,11 @@ Every release of `ig-design-system`. A version is a GitHub Release with the tag 
 
 A token value that changes, a token that is renamed or removed, and a file that leaves `dist/` are breaking and take a major version.
 
+## 1.5.0
+
+- `ig-design-system/stylelint`: a stylelint config that reports sizes typed in px, in CSS, SCSS, and the styles of Astro, HTML, Vue and Svelte files. A px stays when its disable comment gives a reason. `stylelint`, `postcss-html` and `postcss-scss` are optional peer dependencies. Before, nothing reported px, so sizes typed in px ignored the reader's browser text size ([#83](https://github.com/IgniteUI/ig-design-system/issues/83)).
+- A new rule, "Size in rem, never in px.", in `llms.txt` and the Guide.
+
 ## 1.4.0
 
 - `tile-9` and `tile-10`: two more tile fills, a dark violet (`ig-secondary-700`) and a light violet (`ig-secondary-400`). A dot that sits beside the framework marks can now be violet without matching Blazor or the AI accent. Before, the only violet was `color-accent-ai`.

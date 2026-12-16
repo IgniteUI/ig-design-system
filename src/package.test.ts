@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
 describe("the published package", () => {
-  it("has no dependencies, so installing it installs nothing else", () => {
+  it("has no dependencies and only optional peers, so installing it installs nothing else", () => {
     expect(pkg.dependencies).toBeUndefined();
-    expect(pkg.peerDependencies).toBeUndefined();
+    for (const name of Object.keys(pkg.peerDependencies ?? {}))
+      expect(pkg.peerDependenciesMeta?.[name]?.optional, name).toBe(true);
   });
 
   it("exports files that exist in dist/", () => {

@@ -77,6 +77,18 @@ jobs:
       paths: src
 ```
 
+Report sizes typed in px with the stylelint config of this package. Write rem, and em in a media query:
+
+```js
+// stylelint.config.mjs
+export default { extends: ["ig-design-system/stylelint"] };
+```
+
+```sh
+npm install -D stylelint postcss-html postcss-scss
+npx stylelint "src/**/*.{css,scss,astro}"
+```
+
 Then compare the pages. A token name that resolves to nothing fails silently, so measure. From a checkout of this repository, with the site running before and after the change on two ports:
 
 ```sh
